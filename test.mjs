@@ -18,6 +18,8 @@ assert.doesNotMatch(await (await request('/en/about/')).text(),/gmail\.com/i);
 assert.doesNotMatch(await (await request('/en/about/')).text(),/independent researcher/i);
 assert.doesNotMatch(await (await request('/en/about/')).text(),/mizorewww/i);
 assert.match(await (await request('/en/about/')).text(),/B62C 12EB 2220 C24C/);
+assert.match(await (await request('/en/about/')).text(),/0x5c28C63f3A618e7E228A28a6deD50A922Fef731A/);
+assert.match(await (await request('/pt/about/')).text(),/0x5c28C63f3A618e7E228A28a6deD50A922Fef731A/);
 assert.match(await (await request('/pgp.asc')).text(),/BEGIN PGP PUBLIC KEY BLOCK/);
 const numPost=await (await request('/en/posts/numerical-edge-cases/')).text();
 assert.match(numPost,/class="code-block"/);assert.match(numPost,/class="data-table"/);assert.match(numPost,/class="figure-svg"/);assert.match(numPost,/class="callout"/);
