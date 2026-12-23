@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import worker from './worker.mjs';
 const request = async (path, method='GET') => worker.fetch(new Request('https://birnayt.com'+path,{method}));
-const routes = ['/en/','/pt/','/en/about/','/pt/about/','/en/projects/','/pt/projects/','/en/tags/','/pt/tags/','/en/search/','/pt/search/','/en/tags/rust/','/en/tags/python/','/en/tags/bioinformatics/','/en/categories/research/','/pt/categories/engineering/','/en/posts/single-cell-immunotherapy-benchmark/','/pt/posts/single-cell-immunotherapy-benchmark/','/en/posts/numerical-edge-cases/','/pt/posts/numerical-edge-cases/','/en/feed.xml','/pt/feed.xml','/robots.txt','/sitemap.xml','/style.css','/site.js','/favicon.svg'];
+const routes = ['/en/','/pt/','/en/about/','/pt/about/','/en/projects/','/pt/projects/','/en/tags/','/pt/tags/','/en/search/','/pt/search/','/en/tags/rust/','/en/tags/python/','/en/tags/bioinformatics/','/en/categories/research/','/pt/categories/engineering/','/en/posts/single-cell-immunotherapy-benchmark/','/pt/posts/single-cell-immunotherapy-benchmark/','/en/posts/numerical-edge-cases/','/pt/posts/numerical-edge-cases/','/en/feed.xml','/pt/feed.xml','/robots.txt','/sitemap.xml','/pgp.asc','/style.css','/site.js','/favicon.svg'];
 for (const path of routes) {
  const result=await request(path);assert.equal(result.status,200,path);assert.ok((await result.text()).length>20,path);
 }
@@ -17,6 +17,8 @@ assert.equal(await (await request('/en/','HEAD')).text(),'');
 assert.doesNotMatch(await (await request('/en/about/')).text(),/gmail\.com/i);
 assert.doesNotMatch(await (await request('/en/about/')).text(),/independent researcher/i);
 assert.doesNotMatch(await (await request('/en/about/')).text(),/mizorewww/i);
+assert.match(await (await request('/en/about/')).text(),/B62C 12EB 2220 C24C/);
+assert.match(await (await request('/pgp.asc')).text(),/BEGIN PGP PUBLIC KEY BLOCK/);
 const numPost=await (await request('/en/posts/numerical-edge-cases/')).text();
 assert.match(numPost,/class="code-block"/);assert.match(numPost,/class="data-table"/);assert.match(numPost,/class="figure-svg"/);assert.match(numPost,/class="callout"/);
 const bioPost=await (await request('/pt/posts/single-cell-immunotherapy-benchmark/')).text();
