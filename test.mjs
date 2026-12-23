@@ -37,3 +37,45 @@ for(const lang of ['en','pt']){
  assert.match(archive,/class="ledger"/);assert.doesNotMatch(archive,/class="hero"/);
 }
 console.log(routes.length+' public routes, rich technical articles, dynamic projects, search, privacy and layout checks pass');
+for(const lang of ['en','pt']){
+ const path='/'+lang+'/posts/mc38-reproducibility-audit/';
+ const post=await request(path);assert.equal(post.status,200,path);
+ const html=await post.text();
+ assert.match(html,/7\/14/);assert.match(html,/1\/14/);assert.match(html,/9\/9/);assert.match(html,/0\/6/);
+ assert.match(html,lang==='en'?/410,616 cells after QC/:/410\.616 células após controle de qualidade/);
+ assert.match(html,lang==='en'?/p-value is 0\.100/:/p-valor exato bilateral de Mann-Whitney é 0,100/);
+ assert.match(html,/Preprints-252553/);assert.match(html,/class="figure-svg figure-image"/);
+ assert.match(html,/\/media\/mc38\/fig2\.png/);assert.match(html,/\/media\/mc38\/fig4\.png/);
+ assert.match(html,/github\.com\/gustavolac\/mc38id\/issues\/1/);
+ const home=await (await request('/'+lang+'/')).text();
+ assert.match(home,/mc38-reproducibility-audit/);
+ const feed=await (await request('/'+lang+'/feed.xml')).text();
+ assert.match(feed,/mc38-reproducibility-audit/);
+ const search=await (await request('/'+lang+'/search/?q=MC38')).text();
+ assert.match(search,/mc38-reproducibility-audit/);
+ for(const route of ['/about/','/projects/']){
+  const content=await (await request('/'+lang+route)).text();
+  for(const [doi,repo] of [['25548308','io-sc-loco-benchmark'],['25575724','mc38-scrna-io-audit'],['25575661','erfad-structural-audit']]){
+   assert.match(content,new RegExp('https://doi.org/10\\.5281/zenodo\\.'+doi));
+   assert.match(content,new RegExp('https://github.com/birnayt/'+repo));
+  }
+  assert.doesNotMatch(content,/beyond.?anvil/i);
+ }
+}
+assert.match(await (await request('/sitemap.xml')).text(),/mc38-reproducibility-audit/);
+// The two figure routes accept only fixed release assets. Test without network dependency.
+const originalFetch=globalThis.fetch;
+try{
+ for(const [id,file] of [['fig2','fig2_malignant_and_tam_polarization.png'],['fig4','fig4_heldout_validation.png']]){
+  globalThis.fetch=async url=>{
+   assert.equal(url,'https://raw.githubusercontent.com/birnayt/mc38-scrna-io-audit/ac3e6dc318cfed4d7ec892fc6c4c7dc452c34d02/figures/'+file);
+   return new Response(new Uint8Array([137,80,78,71]),{status:200,headers:{'content-type':'image/png'}});
+  };
+  const fig=await request('/media/mc38/'+id+'.png');
+  assert.equal(fig.status,200);assert.equal(fig.headers.get('content-type'),'image/png');
+  assert.equal((await fig.arrayBuffer()).byteLength,4);
+ }
+ globalThis.fetch=async()=>new Response('no',{status:404});
+ assert.equal((await request('/media/mc38/fig4.png')).status,502);
+}finally{globalThis.fetch=originalFetch}
+console.log('MC38 article, denominators, both languages, feeds, search, archive records and fixed figure routes pass');
