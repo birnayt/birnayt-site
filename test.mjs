@@ -88,6 +88,16 @@ for(const lang of ['en','pt']){
  assert.match(html,/11 \/ 28/);
  assert.match(html,/0xc1880000/);
  assert.match(html,/pullrequestreview-6457076991/);
+ assert.match(html,/0[.,]1336742/);
+ assert.match(html,/4[.,]096 zeros/);
+ assert.match(html,/RMSNorm/);
+ assert.match(html,/3943/);
+ assert.match(html,lang==='en'?/0\.00233/:/0,00233/);
+ assert.match(html,lang==='en'?/expert 0 in layers 3 and 60/:/especialista 0 nas camadas 3 e 60/);
+ assert.match(html,lang==='en'?/reference starts from the final variant/:/referência parte da saída da MoE/);
+ assert.match(html,/verification\/vllm_bf16\/dsv3_bounds\.json/);
+ assert.match(html,/ARM64/);
+ assert.equal((html.match(/class="data-table"/g)||[]).length,3);
  assert.doesNotMatch(html,/<title>[^<]*(?:Lean|nanoda)|141\s*\/\s*141/i);
  assert.match(html,/nanoda_bin/);
  assert.match(html,/--orig examples\/sglang_hash_topk\/orig\.ttir/);
