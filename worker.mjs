@@ -14,69 +14,324 @@ const FALLBACK_CONTRIBS = {
   {repo:'openevidence/orrery',short_repo:'orrery',number:10,title:'fix(server): close mmap descriptors cleanly on shutdown and publish aligned cache atomically',url:'https://github.com/openevidence/orrery/pull/10',merged_at:'2026-12-22',stars:2,repo_prs:7}
  ]
 };
+
+const SVG_F32_BANDS = `<svg viewBox="0 0 680 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Float32 exponent scale showing premature overflow and underflow bands">
+<rect x="0" y="0" width="680" height="210" fill="none"/>
+<text x="16" y="24" font-family="var(--mono)" font-size="11" fill="var(--muted)">FLOAT32 REPRESENTABLE RANGE vs INTERMEDIATE COLLAPSE</text>
+<text x="16" y="54" font-family="var(--mono)" font-size="11" fill="var(--ink)">1. wide::sinh / cosh (|x| near 88.72..89.42)</text>
+<rect x="16" y="64" width="490" height="22" rx="2" fill="var(--wash)" stroke="var(--line)"/>
+<rect x="506" y="64" width="96" height="22" rx="2" fill="var(--blue)"/>
+<rect x="602" y="64" width="62" height="22" rx="2" fill="none" stroke="var(--line)" stroke-dasharray="4 3"/>
+<text x="26" y="79" font-family="var(--mono)" font-size="10.5" fill="var(--body)">0 .. 88.72 (exp finite)</text>
+<text x="513" y="79" font-family="var(--mono)" font-size="10" fill="var(--bg)">181,706 f32</text>
+<text x="610" y="79" font-family="var(--mono)" font-size="10" fill="var(--muted)">inf</text>
+<text x="506" y="101" font-family="var(--mono)" font-size="10" fill="var(--blue)">exp(|x|) = inf, but exp(|x|)/2 is finite</text>
+<text x="16" y="132" font-family="var(--mono)" font-size="11" fill="var(--ink)">2. glam::angle_between (|a|, |b| exponent range)</text>
+<rect x="16" y="142" width="128" height="22" rx="2" fill="var(--blue)"/>
+<rect x="144" y="142" width="392" height="22" rx="2" fill="var(--wash)" stroke="var(--line)"/>
+<rect x="536" y="142" width="128" height="22" rx="2" fill="var(--blue)"/>
+<text x="24" y="157" font-family="var(--mono)" font-size="10" fill="var(--bg)">1e-38 .. 1e-10</text>
+<text x="245" y="157" font-family="var(--mono)" font-size="10.5" fill="var(--body)">safe for |a|^2 * |b|^2</text>
+<text x="546" y="157" font-family="var(--mono)" font-size="10" fill="var(--bg)">1e+10 .. 1e+38</text>
+<text x="16" y="182" font-family="var(--mono)" font-size="10" fill="var(--blue)">Before: underflow (0/0 = NaN) or overflow (inf)</text>
+<text x="396" y="182" font-family="var(--mono)" font-size="10" fill="var(--muted)">After: a.length() * b.length() stays finite</text>
+</svg>`;
+
+const SVG_PERM_CHART = `<svg viewBox="0 0 680 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="False-positive call rate under donor-label permutation: cell-level vs donor-level tests">
+<rect x="0" y="0" width="680" height="220" fill="none"/>
+<text x="16" y="24" font-family="var(--mono)" font-size="11" fill="var(--muted)">NULL FALSE-POSITIVE RATE (25 DONOR-LABEL PERMUTATIONS x 2,000 GENES, FDR &lt; 0.05)</text>
+<line x1="210" y1="42" x2="210" y2="188" stroke="var(--line)"/>
+<line x1="320" y1="42" x2="320" y2="188" stroke="var(--line-soft)"/>
+<line x1="430" y1="42" x2="430" y2="188" stroke="var(--line-soft)"/>
+<line x1="540" y1="42" x2="540" y2="188" stroke="var(--line-soft)"/>
+<line x1="650" y1="42" x2="650" y2="188" stroke="var(--line-soft)"/>
+<text x="210" y="206" font-family="var(--mono)" font-size="10" fill="var(--muted)" text-anchor="middle">0%</text>
+<text x="320" y="206" font-family="var(--mono)" font-size="10" fill="var(--muted)" text-anchor="middle">25%</text>
+<text x="430" y="206" font-family="var(--mono)" font-size="10" fill="var(--muted)" text-anchor="middle">50%</text>
+<text x="540" y="206" font-family="var(--mono)" font-size="10" fill="var(--muted)" text-anchor="middle">75%</text>
+<text x="650" y="206" font-family="var(--mono)" font-size="10" fill="var(--muted)" text-anchor="middle">100%</text>
+<text x="16" y="72" font-family="var(--mono)" font-size="11" fill="var(--ink)">Cell-level Welch (max)</text>
+<rect x="210" y="56" width="348.5" height="24" rx="2" fill="var(--blue)"/>
+<text x="566" y="72" font-family="var(--mono)" font-size="11" fill="var(--ink)">79.2%</text>
+<text x="16" y="114" font-family="var(--mono)" font-size="11" fill="var(--ink)">Cell-level Welch (min)</text>
+<rect x="210" y="98" width="159.3" height="24" rx="2" fill="var(--shade)"/>
+<text x="377" y="114" font-family="var(--mono)" font-size="11" fill="var(--ink)">36.2%</text>
+<text x="16" y="156" font-family="var(--mono)" font-size="11" fill="var(--ink)">Donor-level Welch / MW</text>
+<rect x="210" y="140" width="3" height="24" rx="1" fill="var(--blue)"/>
+<text x="222" y="156" font-family="var(--mono)" font-size="11" fill="var(--blue)">&lt;= 0.18%</text>
+</svg>`;
+
 const POSTS = [
 {
- slug:'single-cell-immunotherapy-benchmark', date:'2026-12-23', category:'research', tags:['bioinformatics','statistics','reproducibility'],
- en:{title:'What does a single-gene baseline reveal about immunotherapy signatures?',summary:'An open, donor-level benchmark across ten independent single-cell immunotherapy cohorts, with 1.5 million harmonized cells. Why a simple comparator matters, and what the results do not prove.',body:[
- ['p','Complex immune signatures promise predictive power. A meaningful question is whether they improve upon a carefully chosen single-gene baseline when the evaluation is performed at the donor level and outside the cohort used to fit a model.'],
- ['p','The published research archive brings together 10 pre-treatment single-cell immunotherapy cohorts (187 treated donors), 25 non-randomized comparator donors, and four separate sensitivity cohorts. The harmonized dataset contains 1,496,295 cells. Clinical metadata were audited against the primary supplementary tables before analysis.'],
- ['h','The baseline'],
- ['p','For the nine cohorts in the pooled exploratory analysis, the sample-size-weighted AUROC of CXCL13 was 0.706 (95% CI 0.623–0.789). Endpoint-specific estimates were 0.741 for RECIST and 0.670 for the post hoc pathologic-response pool. These response definitions are not interchangeable.'],
- ['p','None of the tested multi-gene signatures, linear leave-one-cohort-out models, or anchor-stacking variants showed statistically significant improvement over CXCL13 in the reported comparisons. That is not evidence that the methods are equivalent. The detectable effect sizes remain important.'],
- ['h','Why the unit of analysis matters'],
- ['p','Cells from the same donor are correlated. Treating every cell as an independent replicate can inflate apparent statistical evidence. In donor-label permutation controls, naïve cell-level Welch tests called a mean of 36.2% to 79.2% of the evaluated genes significant at the chosen FDR threshold, whereas donor-level tests called at most 0.18%.'],
- ['h','The limits matter as much as the result'],
- ['p','The melanoma sensitivity cohort inverted the CXCL13 result. The non-randomized chemotherapy comparison did not establish immunotherapy specificity, and the benchmark is not clinical validation. The archive is a public, reproducible research result, not a medical recommendation or a peer-reviewed clinical claim.'],
- ['p','The manuscript, data bundles, scripts, checksums and methodology are available in the versioned public archive. Independent reproduction and critique are welcome.'],
- ['links',[['Research archive (DOI)',LINKS.zenodo],['Code and manuscript',LINKS.benchmark]]]
- ]},
- pt:{title:'O que um baseline de gene único revela sobre assinaturas de imunoterapia?',summary:'Um benchmark aberto no nível do doador, com dez coortes independentes de imunoterapia e 1,5 milhão de células harmonizadas. Por que um comparador simples importa e quais são os limites do resultado.',body:[
- ['p','Assinaturas imunológicas complexas prometem poder preditivo. Uma questão importante é saber se superam um baseline de gene único quando a avaliação é feita no nível do doador e fora das coortes usadas no ajuste.'],
- ['p','O arquivo de pesquisa reúne dez coortes de imunoterapia pré-tratamento (187 doadores tratados), 25 doadores comparadores não randomizados e quatro coortes de sensibilidade separadas. A harmonização inclui 1.496.295 células. Os metadados clínicos foram auditados nas tabelas suplementares originais antes da análise.'],
- ['h','O baseline'],
- ['p','Nas nove coortes da análise exploratória conjunta, a AUROC ponderada pelo tamanho amostral para CXCL13 foi 0,706 (IC 95% de 0,623 a 0,789). As estimativas por desfecho foram 0,741 para RECIST e 0,670 para o agrupamento patológico post hoc. Essas definições de resposta não são intercambiáveis.'],
- ['p','Nenhuma das assinaturas multigênicas, modelos lineares leave-one-cohort-out ou variantes de empilhamento testadas demonstrou melhora estatisticamente significativa sobre CXCL13. Isso não prova equivalência entre os métodos. Os tamanhos de efeito detectáveis importam.'],
- ['h','A unidade de análise importa'],
- ['p','Células do mesmo doador são correlacionadas. Tratar cada célula como réplica independente pode inflar a evidência estatística. Em controles por permutação de rótulos dos doadores, testes de Welch ingênuos por célula classificaram em média de 36,2% a 79,2% dos genes avaliados como significativos no limiar de FDR adotado. Os testes no nível do doador atingiram no máximo 0,18%.'],
- ['h','Os limites importam tanto quanto o resultado'],
- ['p','A coorte de melanoma inverteu o resultado do CXCL13. A comparação não randomizada com quimioterapia não estabeleceu especificidade para imunoterapia. O benchmark não é validação clínica, recomendação médica ou alegação clínica revisada por pares.'],
- ['p','Manuscrito, dados, scripts, checksums e metodologia estão disponíveis no arquivo público versionado. Reproduções e críticas independentes são bem-vindas.'],
- ['links',[['Arquivo de pesquisa (DOI)',LINKS.zenodo],['Código e manuscrito',LINKS.benchmark]]]
- ]}
+ slug:'numerical-edge-cases', date:'2026-12-23', category:'engineering', tags:['numerics','rust','python','open-source'],
+ en:{
+  title:'Four numerical bugs hiding in fast math and scientific code',
+  summary:'Real overflow, underflow, and NaN bugs fixed upstream in wide, glam, and cupella. Exact trigger inputs, minimal patches, and a short checklist for catching them early.',
+  body:[
+   ['p','Fast math routines and scientific pipelines usually pass unit tests built around friendly inputs like `0.5`, `1.0`, or Gaussian draws around zero. The bugs live near the edges of IEEE 754: values where the final mathematical answer is finite, yet an intermediate expression overflows to `inf`, underflows to `0.0`, or turns `0.0 * inf` into `NaN`.'],
+   ['p','Here are four concrete bugs I isolated and fixed upstream in Rust and Python libraries, along with the exact inputs that broke them.'],
+   ['table',
+    ['Project','Function','Trigger input','Before','After','PR'],
+    [
+     ['wide','sinh / cosh (SIMD)','|x| in (88.72, 89.42] f32','+-inf','finite (181,706 f32 inputs)','[wide #415](https://github.com/Lokathor/wide/pull/415)'],
+     ['glam','acos_approx_f32','|v| >= 829,199.75 or +-inf','NaN','0.0 or pi (NaN preserved)','[glam #926](https://github.com/bitshifter/glam-rs/pull/926)'],
+     ['glam','angle_between / angle_to','|a|, |b| ~ 1e-20 or 1e+20','NaN or 0','exact angle','[glam #928](https://github.com/bitshifter/glam-rs/pull/928)'],
+     ['cupella','maxlfq_rollup','log2 > 1023 or < -40','inf or clamped','exact log2sumexp','[cupella #3](https://github.com/openevidence/cupella/pull/3)']
+    ]
+   ],
+   ['svg','Visualizing the two most common IEEE 754 traps: intermediate overflow in exp(|x|) and squared-norm collapse in vector angles.',SVG_F32_BANDS],
+   ['h','1. Premature overflow in SIMD sinh and cosh (wide #415)'],
+   ['p','In the Rust SIMD crate `wide`, `sinh` and `cosh` computed `0.5 * (exp(|x|) +- exp(-|x|))` across `f32x4`, `f32x8`, `f32x16`, `f64x2`, `f64x4`, and `f64x8`. That formula breaks as soon as `exp(|x|)` crosses `MAX`, even though `0.5 * exp(|x|)` is still representable.'],
+   ['p','In `f32`, `exp(|x|)` overflows above `88.722839`, while `sinh(|x|)` and `cosh(|x|)` remain finite up to `89.415985`. That leaves **181,706 finite `f32` values** returning `+-inf` prematurely (and the analogous band `(709.7827, 710.4759]` in `f64`).'],
+   ['code','rust',`// Before: exp(|x|) overflows before multiplying by 0.5
+let e = a.exp();
+let exp_based = (e - Self::ONE / e) * Self::HALF;
+
+// After (wide #415): only pay for the overflow-safe path when any lane is large
+let mut exp_based = {
+    let e = a.exp();
+    (e - Self::ONE / e) * Self::HALF
+};
+let large = a.simd_gt(f32x8::from(88.0));
+if large.any() {
+    let h = (a * Self::HALF).exp();
+    exp_based = large.select(h * (h * Self::HALF), exp_based);
+}`],
+   ['p','Splitting the exponent as `exp(|x| / 2) * (0.5 * exp(|x| / 2))` keeps every intermediate value below `sqrt(MAX)`. Putting it behind `if large.any()` means the common path executes zero extra `exp()` calls.'],
+   ['h','2. Half-clamped minimax polynomials (glam #926)'],
+   ['p','`glam` documents `acos_approx` as approximating `self.clamp(-1.0, 1.0).acos()`. In the `f32` path, the code clamped `omx = 1.0 - x` to `0.0` when `x > 1.0`, so `sqrt(omx)` became `0.0`. However, it left `x = v.abs()` unclamped when feeding the degree-7 minimax polynomial.'],
+   ['p','For `|v| >= 829_199.75` (and `+-inf`), the polynomial overflowed to `-inf`, and multiplying `sqrt(0.0) * (-inf)` turned the result into `NaN` instead of `0.0` or `PI`.'],
+   ['code','rust',`// Before: x stayed unclamped in the degree-7 polynomial
+let x = v.abs();
+let mut omx = 1.0 - x;
+if omx < 0.0 {
+    omx = 0.0;
+}
+
+// After (glam #926): clamp x explicitly while preserving NaN propagation
+let mut x = v.abs();
+if x > 1.0 {
+    x = 1.0;
+}
+let omx = 1.0 - x;`],
+   ['callout','Why not f32::min(1.0)?','In Rust, `f32::NaN.min(1.0)` returns `1.0`, silently swallowing `NaN`. Using `if x > 1.0 { x = 1.0; }` clamps finite values and `+inf`, while keeping `NaN > 1.0` false so `NaN` propagates untouched.'],
+   ['h','3. Squaring norms before taking the square root (glam #928)'],
+   ['p','A classic vector-math shortcut is computing `cos(theta)` with one `sqrt` instead of two: `dot(a, b) / sqrt(a.length_squared() * b.length_squared())`. Multiplying two squared lengths raises the exponent by 4x. In `f32`, vectors with components around `1e-20` have perfectly normal lengths (`1e-20`), yet `length_squared() * length_squared()` hits `1e-80`, which flushes to `0.0` and yields `0.0 / 0.0 = NaN`. At `1e+20`, it overflows to `inf`.'],
+   ['code','rust',`// Before: |a|^2 * |b|^2 underflows below ~1e-10 or overflows above ~1e+10 in f32
+math::acos_approx(
+    self.dot(rhs) / math::sqrt(self.length_squared() * rhs.length_squared())
+)
+
+// After (glam #928): stays valid across the full sqrt(MIN_POSITIVE)..sqrt(MAX) range
+math::acos_approx(self.dot(rhs) / (self.length() * rhs.length()))`],
+   ['h','4. Exponentiating log-scale proteomics intensities (cupella #3)'],
+   ['p','The same pattern appears in Python scientific code. In `cupella`, MaxLFQ intensity pinning normalized each connected component by exponentiating `log2` intensities directly with `np.power(2.0, M)` and clamping the sum with `max(1e-12, total_raw)`. Above `log2 = 1023`, `2**M` overflowed to `inf`; below `-40`, the `1e-12` floor silently distorted the scale.'],
+   ['code','python',`def _log2sumexp(vals: np.ndarray) -> float:
+    m = float(np.max(vals))
+    with np.errstate(under="ignore"):
+        return m + float(np.log2(np.sum(np.power(2.0, vals - m))))
+
+# Identical to log2(sum(2**comp_vals)) - log2(sum(2**x)) on normal scales,
+# without overflow above 1023 or floor distortion below -40.
+shift = _log2sumexp(comp_vals) - _log2sumexp(x)`],
+   ['h','A compact checklist for catching these bugs'],
+   ['p','Whenever I audit a numerical function, SIMD routine, or inference kernel, I run the same small probe set against an `f64` or arbitrary-precision reference before trusting randomized tests:'],
+   ['ul',[
+    'Domain boundaries plus and minus 1 ULP (`-1.0 - eps`, `1.0 + eps`, `0.0`, `-0.0`).',
+    'Intermediate overflow thresholds: `ln(MAX)`, `sqrt(MAX)`, `MAX^(1/4)`, and `MAX`.',
+    'Underflow and subnormal scales: `MIN_POSITIVE`, `sqrt(MIN_POSITIVE)`, and `1e-20` in `f32`.',
+    'Special IEEE 754 values: `+-inf`, `NaN`, and mixed-lane SIMD vectors (normal + overflow + `NaN` in the same register).',
+    'Scale invariance checks: scaling both vectors by `1e-12` or `1e+12` should not change an angle or correlation.'
+   ]],
+   ['p','None of these fixes required rewriting an algorithm from scratch. They took a few lines each, kept the hot path fast, and closed silent failure modes that random unit tests never hit.'],
+   ['links',[
+    ['wide #415 (merged)','https://github.com/Lokathor/wide/pull/415'],
+    ['glam #926 (merged)','https://github.com/bitshifter/glam-rs/pull/926'],
+    ['glam #928 (merged)','https://github.com/bitshifter/glam-rs/pull/928'],
+    ['cupella #3 (merged)','https://github.com/openevidence/cupella/pull/3']
+   ]]
+  ]
+ },
+ pt:{
+  title:'Quatro bugs numéricos escondidos em matemática rápida e código científico',
+  summary:'Bugs reais de overflow, underflow e NaN corrigidos em upstream no wide, glam e cupella. Entradas exatas que disparam cada falha, patches mínimos e um checklist prático.',
+  body:[
+   ['p','Funções matemáticas otimizadas e pipelines científicos quase sempre passam nos testes unitários com entradas bem-comportadas como `0.5`, `1.0` ou amostras gaussianas perto de zero. Os bugs moram nas bordas do IEEE 754: casos em que o resultado final deveria ser finito, mas um cálculo intermediário estoura para `inf`, zera por underflow ou vira `NaN` em `0.0 * inf`.'],
+   ['p','Abaixo estão quatro bugs reais que isolei e corrigi em bibliotecas Rust e Python, com as entradas exatas que disparavam cada erro.'],
+   ['table',
+    ['Projeto','Função','Entrada gatilho','Antes','Depois','PR'],
+    [
+     ['wide','sinh / cosh (SIMD)','|x| em (88.72, 89.42] f32','+-inf','finito (181.706 valores f32)','[wide #415](https://github.com/Lokathor/wide/pull/415)'],
+     ['glam','acos_approx_f32','|v| >= 829.199,75 ou +-inf','NaN','0.0 ou pi (preserva NaN)','[glam #926](https://github.com/bitshifter/glam-rs/pull/926)'],
+     ['glam','angle_between / angle_to','|a|, |b| ~ 1e-20 ou 1e+20','NaN ou 0','ângulo exato','[glam #928](https://github.com/bitshifter/glam-rs/pull/928)'],
+     ['cupella','maxlfq_rollup','log2 > 1023 ou < -40','inf ou distorcido','log2sumexp exato','[cupella #3](https://github.com/openevidence/cupella/pull/3)']
+    ]
+   ],
+   ['svg','As duas armadilhas mais comuns em float32: overflow prematuro em exp(|x|) e colapso de norma ao quadrado em ângulos vetoriais.',SVG_F32_BANDS],
+   ['h','1. Overflow prematuro em sinh e cosh SIMD (wide #415)'],
+   ['p','No crate Rust `wide`, `sinh` e `cosh` calculavam `0.5 * (exp(|x|) +- exp(-|x|))` nos seis tipos SIMD (`f32x4`, `f32x8`, `f32x16`, `f64x2`, `f64x4` e `f64x8`). A fórmula quebra assim que `exp(|x|)` ultrapassa `MAX`, mesmo quando `0.5 * exp(|x|)` ainda cabe tranquilamente no tipo.'],
+   ['p','Em `f32`, `exp(|x|)` estoura acima de `88.722839`, enquanto `sinh(|x|)` e `cosh(|x|)` continuam finitos até `89.415985`. São **181.706 valores finitos de `f32`** retornando `+-inf` antes da hora (além da faixa análoga `(709.7827, 710.4759]` em `f64`).'],
+   ['code','rust',`// Antes: exp(|x|) estoura antes de multiplicar por 0.5
+let e = a.exp();
+let exp_based = (e - Self::ONE / e) * Self::HALF;
+
+// Depois (wide #415): caminho seguro só roda quando alguma lane é grande
+let mut exp_based = {
+    let e = a.exp();
+    (e - Self::ONE / e) * Self::HALF
+};
+let large = a.simd_gt(f32x8::from(88.0));
+if large.any() {
+    let h = (a * Self::HALF).exp();
+    exp_based = large.select(h * (h * Self::HALF), exp_based);
+}`],
+   ['p','Quebrar a exponencial em `exp(|x| / 2) * (0.5 * exp(|x| / 2))` mantém todo intermediário abaixo de `sqrt(MAX)`. Com o guarda `if large.any()`, o caminho normal continua com zero chamadas extras de `exp()`.'],
+   ['h','2. Polinômio minimax com clamp só pela metade (glam #926)'],
+   ['p','O `glam` documenta `acos_approx` como aproximação de `self.clamp(-1.0, 1.0).acos()`. No caminho `f32`, o código fazia clamp apenas em `omx = 1.0 - x` para `0.0`, zerando `sqrt(omx)`, mas deixava `x = v.abs()` solto ao avaliar o polinômio minimax de grau 7.'],
+   ['p','Para `|v| >= 829_199.75` (e `+-inf`), o polinômio estourava para `-inf`, e multiplicar `sqrt(0.0) * (-inf)` devolvia `NaN` no lugar de `0.0` ou `PI`.'],
+   ['code','rust',`// Antes: x seguia sem clamp para o polinômio de grau 7
+let x = v.abs();
+let mut omx = 1.0 - x;
+if omx < 0.0 {
+    omx = 0.0;
+}
+
+// Depois (glam #926): clamp explícito em x preservando propagação de NaN
+let mut x = v.abs();
+if x > 1.0 {
+    x = 1.0;
+}
+let omx = 1.0 - x;`],
+   ['callout','Por que não usar f32::min(1.0)?','Em Rust, `f32::NaN.min(1.0)` retorna `1.0`, engolindo o `NaN` silenciosamente. Com `if x > 1.0 { x = 1.0; }`, valores finitos e `+inf` são limitados a `1.0`, enquanto `NaN > 1.0` é falso e o `NaN` continua se propagando.'],
+   ['h','3. Elevar normas ao quadrado antes da raiz (glam #928)'],
+   ['p','Um atalho clássico em álgebra vetorial é economizar uma raiz fazendo `dot(a, b) / sqrt(a.length_squared() * b.length_squared())`. Multiplicar duas normas ao quadrado eleva o expoente à quarta potência. Em `f32`, vetores com escala `1e-20` têm normas normais, mas `length_squared() * length_squared()` vai para `1e-80`, vira `0.0` e produz `0.0 / 0.0 = NaN`. Perto de `1e+20`, estoura para `inf`.'],
+   ['code','rust',`// Antes: |a|^2 * |b|^2 sofre underflow abaixo de ~1e-10 ou overflow acima de ~1e+10
+math::acos_approx(
+    self.dot(rhs) / math::sqrt(self.length_squared() * rhs.length_squared())
+)
+
+// Depois (glam #928): funciona em toda a faixa útil de sqrt(MIN_POSITIVE) até sqrt(MAX)
+math::acos_approx(self.dot(rhs) / (self.length() * rhs.length()))`],
+   ['h','4. Exponenciar intensidades em log2 diretamente (cupella #3)'],
+   ['p','O mesmo padrão aparece em Python científico. No `cupella`, o ajuste de escala do MaxLFQ fazia `np.power(2.0, M)` direto e aplicava piso `max(1e-12, total_raw)`. Acima de `log2 = 1023`, `2**M` estourava para `inf`; abaixo de `-40`, o piso `1e-12` distorcia a escala.'],
+   ['code','python',`def _log2sumexp(vals: np.ndarray) -> float:
+    m = float(np.max(vals))
+    with np.errstate(under="ignore"):
+        return m + float(np.log2(np.sum(np.power(2.0, vals - m))))
+
+# Equivalente a log2(sum(2**comp_vals)) - log2(sum(2**x)) na faixa normal,
+# sem overflow acima de 1023 nem distorção abaixo de -40.
+shift = _log2sumexp(comp_vals) - _log2sumexp(x)`],
+   ['h','Checklist curto para pegar esse tipo de bug'],
+   ['p','Antes de confiar em testes aleatórios em qualquer função matemática, rotina SIMD ou kernel de inferência, vale disparar esse conjunto fixo contra uma referência em `f64` ou precisão arbitrária:'],
+   ['ul',[
+    'Bordas do domínio mais ou menos 1 ULP (`-1.0 - eps`, `1.0 + eps`, `0.0`, `-0.0`).',
+    'Limiares de overflow intermediário: `ln(MAX)`, `sqrt(MAX)`, `MAX^(1/4)` e `MAX`.',
+    'Escalas de underflow e subnormais: `MIN_POSITIVE`, `sqrt(MIN_POSITIVE)` e `1e-20` em `f32`.',
+    'Especiais do IEEE 754: `+-inf`, `NaN` e vetores SIMD misturando lane normal, overflow e `NaN`.',
+    'Invariância de escala: multiplicar vetores por `1e-12` ou `1e+12` não deve alterar ângulos nem correlações.'
+   ]],
+   ['p','Nenhuma dessas correções exigiu reescrever o algoritmo inteiro. Foram poucas linhas em cada caso, preservando a performance no caminho normal e fechando falhas silenciosas que testes comuns não enxergam.'],
+   ['links',[
+    ['wide #415 (incorporado)','https://github.com/Lokathor/wide/pull/415'],
+    ['glam #926 (incorporado)','https://github.com/bitshifter/glam-rs/pull/926'],
+    ['glam #928 (incorporado)','https://github.com/bitshifter/glam-rs/pull/928'],
+    ['cupella #3 (incorporado)','https://github.com/openevidence/cupella/pull/3']
+   ]]
+  ]
+ }
 },
 {
- slug:'numerical-edge-cases',date:'2026-12-23',category:'engineering',tags:['numerics','rust','open-source'],
- en:{title:'Small numerical edge cases, real upstream fixes',summary:'Two merged Rust changes illustrate why mathematical domains and vectorized approximations deserve explicit regression tests.',body:[
- ['p','Mathematical approximations are valuable in performance-sensitive software. Their correctness still depends on the contract they implement, especially at the edges of the input domain. A small input interval can expose a bug that ordinary randomized tests miss.'],
- ['h','Overflow in SIMD hyperbolic functions'],
- ['p','In the wide Rust crate, a merged fix addresses premature overflow in SIMD sinh and cosh. The regression case matters because an intermediate exponential can overflow before the final result does.'],
- ['links',[['Merged patch: wide #415','https://github.com/Lokathor/wide/pull/415']]],
- ['h','A domain issue in approximate acos'],
- ['p','In glam, a merged change clamps inputs to an approximate acos path so that roundoff around the domain boundary does not create an avoidable NaN. That is an example of a narrowly scoped fix with an explicit numerical contract.'],
- ['links',[['Merged patch: glam #926','https://github.com/bitshifter/glam-rs/pull/926']]],
- ['p','Both contributions are inspectable upstream. The useful engineering pattern is to isolate a reproducer, establish what the contract means, and submit a small correction with a regression test.']
- ]},
- pt:{title:'Pequenos casos de borda numéricos, correções reais em upstream',summary:'Duas contribuições incorporadas a bibliotecas Rust mostram por que domínios matemáticos e aproximações vetorizadas merecem testes específicos.',body:[
- ['p','Aproximações matemáticas são importantes em software de alto desempenho. A correção depende do contrato implementado, especialmente nos limites do domínio de entrada. Um pequeno intervalo pode expor um bug que testes aleatórios comuns não encontram.'],
- ['h','Overflow em funções hiperbólicas SIMD'],
- ['p','No crate Rust wide, uma correção incorporada resolve overflow prematuro em sinh e cosh SIMD. Um exponencial intermediário pode ultrapassar o limite antes que o resultado final o faça.'],
- ['links',[['Correção incorporada: wide #415','https://github.com/Lokathor/wide/pull/415']]],
- ['h','Um problema de domínio no acos aproximado'],
- ['p','No glam, uma alteração incorporada limita os valores de entrada em um caminho aproximado de acos, evitando NaN desnecessário por arredondamento no limite do domínio.'],
- ['links',[['Correção incorporada: glam #926','https://github.com/bitshifter/glam-rs/pull/926']]],
- ['p','As duas contribuições podem ser inspecionadas nos projetos originais. O processo útil é isolar um caso reproduzível, estabelecer o contrato e enviar uma correção pequena com teste de regressão.']
- ]}
+ slug:'single-cell-immunotherapy-benchmark', date:'2026-12-23', category:'research', tags:['bioinformatics','statistics','reproducibility'],
+ en:{
+  title:'What a single-gene baseline reveals across 1.5M single cells',
+  summary:'A donor-level, leave-one-cohort-out benchmark across ten open single-cell immunotherapy cohorts (1,496,295 cells). Comparing published multi-gene signatures against CXCL13 and measuring pseudoreplication.',
+  body:[
+   ['p','Complex immune signatures are often reported as stronger predictors of checkpoint-immunotherapy response than simple markers. A straightforward engineering check is to evaluate them under two strict rules: score every model **at the donor level** and evaluate **outside the cohorts used for fitting** (leave-one-cohort-out, LOCO).'],
+   ['p','The public archive harmonizes **10 open-access pre-treatment 10x single-cell cohorts** (`187` treated donors: `104 R / 83 NR`, `1,091,107` cells across 6 cancer types), `25` non-randomized comparator donors (`148,053` cells), and `4` separate sensitivity cohorts (`257,135` cells), totaling **1,496,295 harmonized cells**.'],
+   ['h','Pooled results vs single-gene CXCL13'],
+   ['p','Across the 9 cohorts in the exploratory multi-endpoint pool (`177` donors, `AllCells raw`, sample-size weighted `w = n`), single-gene `CXCL13` reached **AUROC 0.706** (`95% CI 0.623` to `0.789`; DerSimonian-Laird `0.730`, `I^2 = 0.0%`). None of the tested published multi-gene signatures, cross-cohort LOCO linear/top-K models, or `36` `CXCL13` anchor-stacking variants achieved a statistically significant paired gain over `CXCL13`.'],
+   ['table',
+    ['Signature','w = n AUROC (95% CI)','LCO range','Delta vs CXCL13','p (Holm16)','DL AUROC'],
+    [
+     ['A::CXCL13','0.706 (0.623 to 0.789)','0.689 to 0.721','ref','ref','0.730'],
+     ['A::Simple3 (IFNG/CXCL13/CD274)','0.695 (0.613 to 0.776)','0.673 to 0.713','-0.011','0.612 (0.742)','0.717'],
+     ['B::IRAT_CXCL13_T','0.670 (0.589 to 0.752)','0.645 to 0.696','-0.035','0.371 (0.742)','0.662'],
+     ['B::TLS_12gene_Bcell','0.644 (0.559 to 0.728)','0.616 to 0.662','-0.062','0.133 (0.622)','0.656'],
+     ['B::Ayers_2017_GEP18','0.642 (0.558 to 0.726)','0.605 to 0.662','-0.064','0.077 (0.622)','0.639'],
+     ['C::LOCO_L2_all_raw','0.556 (0.464 to 0.649)','0.540 to 0.577','-0.150','0.0067 (0.087)','0.571']
+    ]
+   ],
+   ['p','Splitting by clinical endpoint matters because RECIST and pathologic response are not interchangeable. Under `w = n`, `CXCL13` reached **0.741** (`95% CI 0.589` to `0.893`) on the `RECIST` pool (`k = 4`, `43` donors) and **0.670** (`95% CI 0.574` to `0.766`) on the post hoc pathologic pool (`k = 5`, `133` donors). In calibrated meta-DE across `12,921` shared genes, `CXCL13` was the only gene reaching `FDR < 0.05` inside `ImmuneOnly` (`z = +4.802`, `FDR = 0.0203`) and `T/NK-Only` (`z = +4.781`, `FDR = 0.0226`).'],
+   ['h','Why donor-level testing is non-negotiable'],
+   ['p','Cells drawn from the same patient share biological and technical correlation. Treating every cell as an independent observation inflates statistical significance dramatically. To measure that directly, we ran `25` donor-label permutations across `2,000` genes per cohort, where the true signal is zero by construction.'],
+   ['svg','Cell-level Welch tests flag 36.2% to 79.2% of genes as significant under random donor labels, while donor-level tests stay at or below 0.18%.',SVG_PERM_CHART],
+   ['p','Even in a 34-donor cohort (`GSE246613`), naive cell-level Welch tests called **69.2%** of genes significant on shuffled labels (compared to 77.2% on real labels). Aggregating to the donor level dropped null false-positive calls to **<= 0.18%** for both Welch and Mann-Whitney tests.'],
+   ['callout','Limits and what this does not prove','Adding the Smart-seq2 pre-treatment melanoma cohort (`GSE120575_Pre`, `n = 19`) inverted `CXCL13` (`AUROC = 0.156`) and lowered the 10-cohort `w = n` average to `0.652`. Minimum detectable `|Delta|` at 80% power (`MDD80`) ranged from `0.061` to `0.181`, so non-significance does not prove equivalence. The non-randomized chemotherapy comparator did not establish immunotherapy specificity, and this archive is not clinical validation.'],
+   ['h','Reproducing the numbers'],
+   ['p','All donor-level bundles, scripts, checksums, and verification checks are archived on Zenodo and mirrored on GitHub. You can re-run the figure generation and number checks locally:'],
+   ['code','bash',`git clone https://github.com/birnayt/io-sc-loco-benchmark.git
+cd io-sc-loco-benchmark
+python3 scripts/verify_numbers.py
+python3 scripts/run_calibrated_checks.py
+python3 scripts/make_figures.py`],
+   ['links',[
+    ['Archived dataset and preprint (Zenodo DOI)',LINKS.zenodo],
+    ['Code, scripts, and checksums (GitHub)',LINKS.benchmark]
+   ]]
+  ]
+ },
+ pt:{
+  title:'O que um baseline de gene único revela em 1,5 milhão de células',
+  summary:'Um benchmark aberto no nível do doador (leave-one-cohort-out) com dez coortes públicas de imunoterapia single-cell (1.496.295 células). Comparação com assinaturas multigênicas e medição direta de pseudorreplicação.',
+  body:[
+   ['p','Assinaturas imunológicas complexas costumam ser apresentadas como preditores mais fortes de resposta à imunoterapia do que marcadores simples. Uma verificação direta de engenharia é avaliá-las sob duas regras rígidas: pontuar **no nível do doador** e testar **fora das coortes usadas no ajuste** (leave-one-cohort-out, LOCO).'],
+   ['p','O arquivo público harmoniza **10 coortes abertas 10x single-cell pré-tratamento** (`187` doadores tratados: `104 R / 83 NR`, `1.091.107` células em 6 tipos de câncer), `25` doadores comparadores não randomizados (`148.053` células) e `4` coortes separadas de sensibilidade (`257.135` células), somando **1.496.295 células harmonizadas**.'],
+   ['h','Resultados conjuntos vs gene único CXCL13'],
+   ['p','Nas 9 coortes da análise exploratória conjunta (`177` doadores, `AllCells raw`, ponderação por tamanho amostral `w = n`), o gene único `CXCL13` atingiu **AUROC 0,706** (`IC 95% 0,623` a `0,789`; DerSimonian-Laird `0,730`, `I^2 = 0,0%`). Nenhuma das assinaturas multigênicas publicadas, modelos lineares/top-K LOCO nem as `36` variantes de empilhamento ancoradas em `CXCL13` apresentou ganho pareado estatisticamente significativo sobre `CXCL13`.'],
+   ['table',
+    ['Assinatura','AUROC w = n (IC 95%)','Faixa LCO','Delta vs CXCL13','p (Holm16)','AUROC DL'],
+    [
+     ['A::CXCL13','0.706 (0.623 a 0.789)','0.689 a 0.721','ref','ref','0.730'],
+     ['A::Simple3 (IFNG/CXCL13/CD274)','0.695 (0.613 a 0.776)','0.673 a 0.713','-0.011','0.612 (0.742)','0.717'],
+     ['B::IRAT_CXCL13_T','0.670 (0.589 a 0.752)','0.645 a 0.696','-0.035','0.371 (0.742)','0.662'],
+     ['B::TLS_12gene_Bcell','0.644 (0.559 a 0.728)','0.616 a 0.662','-0.062','0.133 (0.622)','0.656'],
+     ['B::Ayers_2017_GEP18','0.642 (0.558 a 0.726)','0.605 a 0.662','-0.064','0.077 (0.622)','0.639'],
+     ['C::LOCO_L2_all_raw','0.556 (0.464 a 0.649)','0.540 a 0.577','-0.150','0.0067 (0.087)','0.571']
+    ]
+   ],
+   ['p','Separar por desfecho clínico importa porque RECIST e resposta patológica não são equivalentes. Em `w = n`, `CXCL13` obteve **0,741** (`IC 95% 0,589` a `0,893`) no conjunto `RECIST` (`k = 4`, `43` doadores) e **0,670** (`IC 95% 0,574` a `0,766`) no conjunto patológico post hoc (`k = 5`, `133` doadores). Na meta-DE calibrada sobre `12.921` genes compartilhados, `CXCL13` foi o único gene com `FDR < 0,05` em `ImmuneOnly` (`z = +4,802`, `FDR = 0,0203`) e `T/NK-Only` (`z = +4,781`, `FDR = 0,0226`).'],
+   ['h','Por que testar no nível do doador não é opcional'],
+   ['p','Células do mesmo paciente compartilham correlação biológica e técnica. Tratar cada célula como réplica independente infla artificialmente a significância estatística. Para medir isso direto nos dados, rodamos `25` permutações dos rótulos dos doadores em `2.000` genes por coorte, cenário em que o sinal real é zero por construção.'],
+   ['svg','Testes de Welch por célula marcam de 36,2% a 79,2% dos genes como significativos sob rótulos aleatórios, enquanto testes por doador ficam em até 0,18%.',SVG_PERM_CHART],
+   ['p','Mesmo em uma coorte de 34 doadores (`GSE246613`), o teste de Welch ingênuo por célula marcou **69,2%** dos genes sob rótulos embaralhados (contra 77,2% nos rótulos reais). Agregar no nível do doador derrubou os falsos positivos nulos para **<= 0,18%** tanto em Welch quanto em Mann-Whitney.'],
+   ['callout','Limites e o que o resultado não prova','Incluir a coorte de melanoma Smart-seq2 (`GSE120575_Pre`, `n = 19`) inverteu `CXCL13` (`AUROC = 0,156`) e reduziu a média de 10 coortes em `w = n` para `0,652`. O `|Delta|` mínimo detectável com 80% de poder (`MDD80`) ficou entre `0,061` e `0,181`, então ausência de diferença significativa não prova equivalência. A comparação não randomizada com quimioterapia não estabelece especificidade para imunoterapia, e este arquivo não constitui validação clínica.'],
+   ['h','Como reproduzir os números'],
+   ['p','Os pacotes no nível do doador, scripts, checksums e verificações estão arquivados no Zenodo e espelhados no GitHub. Dá para rodar a conferência localmente:'],
+   ['code','bash',`git clone https://github.com/birnayt/io-sc-loco-benchmark.git
+cd io-sc-loco-benchmark
+python3 scripts/verify_numbers.py
+python3 scripts/run_calibrated_checks.py
+python3 scripts/make_figures.py`],
+   ['links',[
+    ['Dataset arquivado e preprint (Zenodo DOI)',LINKS.zenodo],
+    ['Código, scripts e checksums (GitHub)',LINKS.benchmark]
+   ]]
+  ]
+ }
 }
 ];
+
 const CFG={
- en:{home:'Writing',tags:'Tags',search:'Search',projects:'Projects',about:'About',lang:'PT',description:'Software engineering, numerical reliability and independent research.',intro:'Software engineer based in Dublin. Open-source contributor and independent researcher.',archive:'Archive',posts:'Posts',words:'Words',reading:'Reading',updated:'Updated',min:'min',elsewhere:'Elsewhere',contact:'Contact',support:'Support',research:'Research',engineering:'Engineering',openSource:'Open source',details:'Selected work',noResults:'Nothing found. Try another term.',searchLabel:'Search titles, summaries, tags and article text',searchPlaceholder:'Try CXCL13, Rust or statistics',searchButton:'Search',all:'All posts',back:'All writing',copy:'Copy',copied:'Copied',supportDesc:'If the research or code is useful to you, contributions, reproducibility checks, issue reports and sharing are welcome.',source:'Source code',notFound:'Page not found',language:'Read in Portuguese',note:'Technical notes and research, with evidence and limitations.',researchLabel:'Research archive',feed:'RSS',citation:'Public records',read:'Read article',projectsIntro:'Tools, open-source contributions and independent research.',searchPrompt:'Enter a term to search the entire archive.',footer:'Built for the open web.',status:'In development'},
- pt:{home:'Blog',tags:'Tags',search:'Busca',projects:'Projetos',about:'Sobre',lang:'EN',description:'Engenharia de software, confiabilidade numérica e pesquisa independente.',intro:'Engenheiro de software em Dublin. Colaborador open source e pesquisador independente.',archive:'Arquivo',posts:'Artigos',words:'Palavras',reading:'Leitura',updated:'Atualizado',min:'min',elsewhere:'Redes',contact:'Contato',support:'Apoio',research:'Pesquisa',engineering:'Engenharia',openSource:'Código aberto',details:'Trabalhos selecionados',noResults:'Nenhum resultado. Tente outro termo.',searchLabel:'Buscar títulos, resumos, tags e texto dos artigos',searchPlaceholder:'Tente CXCL13, Rust ou estatística',searchButton:'Buscar',all:'Todos os artigos',back:'Todos os artigos',copy:'Copiar',copied:'Copiado',supportDesc:'Se o código ou a pesquisa for útil, contribuições, reproduções, relatos de bugs e compartilhamentos são muito bem-vindos.',source:'Código-fonte',notFound:'Página não encontrada',language:'Ler em inglês',note:'Notas técnicas e pesquisas, com evidências e limitações.',researchLabel:'Arquivo de pesquisa',feed:'RSS',citation:'Registros públicos',read:'Ler artigo',projectsIntro:'Ferramentas, contribuições open source e pesquisa independente.',searchPrompt:'Digite um termo para pesquisar todo o arquivo.',footer:'Feito para a web aberta.',status:'Em desenvolvimento'}
+ en:{home:'Writing',tags:'Tags',search:'Search',projects:'Projects',about:'About',lang:'PT',description:'Software engineering notes, open-source work, and projects by Lucas Rodrigues.',intro:'Software engineer in Dublin. Building apps, tools, and contributing to open source.',archive:'Archive',posts:'Posts',words:'Words',reading:'Reading',updated:'Updated',min:'min',elsewhere:'Elsewhere',contact:'Contact',support:'Support',research:'Research',engineering:'Engineering',openSource:'Open source',details:'Selected work',noResults:'Nothing found. Try another term.',searchLabel:'Search titles, summaries, tags and article text',searchPlaceholder:'Try CXCL13, Rust or wide',searchButton:'Search',all:'All posts',back:'All writing',copy:'Copy',copied:'Copied',supportDesc:'If any of my open-source work or notes are useful to you, feel free to share them, open an issue, or contribute upstream.',source:'Source code',notFound:'Page not found',language:'Read in Portuguese',note:'Engineering notes and benchmarks.',researchLabel:'Research archive',feed:'RSS',citation:'Public records',read:'Read article',projectsIntro:'Apps, tools, open-source contributions, and published benchmarks.',searchPrompt:'Enter a term to search the entire archive.',footer:'Built for the open web.',status:'In development'},
+ pt:{home:'Blog',tags:'Tags',search:'Busca',projects:'Projetos',about:'Sobre',lang:'EN',description:'Notas de engenharia de software, open source e projetos de Lucas Rodrigues.',intro:'Engenheiro de software em Dublin. Construindo apps, ferramentas e contribuindo em open source.',archive:'Arquivo',posts:'Artigos',words:'Palavras',reading:'Leitura',updated:'Atualizado',min:'min',elsewhere:'Redes',contact:'Contato',support:'Apoio',research:'Pesquisa',engineering:'Engenharia',openSource:'Código aberto',details:'Trabalhos selecionados',noResults:'Nenhum resultado. Tente outro termo.',searchLabel:'Buscar títulos, resumos, tags e texto dos artigos',searchPlaceholder:'Tente CXCL13, Rust ou wide',searchButton:'Buscar',all:'Todos os artigos',back:'Todos os artigos',copy:'Copiar',copied:'Copiado',supportDesc:'Se algum projeto open source ou artigo ajudar você, compartilhe, abra uma issue ou contribua nos repositórios.',source:'Código-fonte',notFound:'Página não encontrada',language:'Ler em inglês',note:'Notas técnicas e benchmarks.',researchLabel:'Arquivo de pesquisa',feed:'RSS',citation:'Registros públicos',read:'Ler artigo',projectsIntro:'Apps, ferramentas, contribuições open source e benchmarks publicados.',searchPrompt:'Digite um termo para pesquisar todo o arquivo.',footer:'Feito para a web aberta.',status:'Em desenvolvimento'}
 };
+
 const css = `
 :root{color-scheme:light;--bg:#f5f9ff;--paper:#fbfdff;--ink:#13283d;--body:#2b4056;--muted:#4e647b;--line:#cbd9e7;--faint:#526d8a;--blue:#245a98;--wash:#e6eff9;--focus:#245a98;--shade:#b9d1ea;--mono:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace;--serif:Georgia,Cambria,"Times New Roman",serif;--sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0c1826;--paper:#101f30;--ink:#eef5ff;--body:#c9d9e8;--muted:#a1b6cb;--line:#32465b;--faint:#9ab0c7;--blue:#82bbfa;--wash:#1b344e;--focus:#82bbfa;--shade:#31577b}}
 :root[data-theme=dark]{color-scheme:dark;--bg:#0c1826;--paper:#101f30;--ink:#eef5ff;--body:#c9d9e8;--muted:#a1b6cb;--line:#32465b;--faint:#9ab0c7;--blue:#82bbfa;--wash:#1b344e;--focus:#82bbfa;--shade:#31577b}
-*{box-sizing:border-box}html{background:var(--bg);color:var(--ink)}body{margin:0;font:500 16px/1.75 var(--sans);background:var(--bg)}a{color:inherit;text-decoration:none}a:hover{color:var(--blue)}a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--focus);outline-offset:4px}::selection{background:var(--wash);color:var(--ink)}.skip{position:fixed;left:1rem;top:-5rem;background:var(--paper);padding:10px;z-index:5}.skip:focus{top:1rem}.shell{max-width:1080px;width:calc(100% - 64px);margin:38px auto;min-height:calc(100vh - 76px);border:1px solid var(--line);display:flex;flex-direction:column;background:var(--paper)}.site-header{padding:21px 42px;display:flex;align-items:center;justify-content:space-between;gap:24px;border-bottom:1px solid var(--line)}.brand{font:600 19px/1.5 var(--serif);display:flex;gap:10px;align-items:center;letter-spacing:-.4px}.site-header nav{display:flex;align-items:center;gap:20px;font:600 12px/1.5 var(--mono);color:var(--muted);flex-wrap:wrap}.site-header nav a[aria-current]{color:var(--ink);text-decoration:underline;text-decoration-color:var(--blue);text-decoration-thickness:2px;text-underline-offset:6px}.theme{border:0;background:transparent;color:var(--blue);width:30px;height:30px;font:600 20px/1 var(--sans);cursor:pointer}main{flex:1;min-width:0}.hero{padding:47px 42px 38px;border-bottom:1px solid var(--line);position:relative}.hero h1{font:600 clamp(33px,4.2vw,49px)/1.14 var(--serif);letter-spacing:-1.4px;margin:9px 0 11px}.eyebrow{font:650 11px/1.8 var(--mono);letter-spacing:.13em;color:var(--blue);text-transform:uppercase;display:flex;gap:9px;align-items:center}.eyebrow:before{content:"";width:6px;height:6px;background:var(--blue);display:inline-block}.dek{color:var(--muted);font-size:16px;line-height:1.75;max-width:680px;margin:0}.hero.about{display:flex;gap:22px;align-items:flex-start}.avatar{width:70px;height:70px;object-fit:cover;border-radius:4px;box-shadow:0 0 0 1px var(--line)}.ledger,.post-row,.section{display:grid;grid-template-columns:162px minmax(0,1fr);gap:30px;padding:31px 42px;border-bottom:1px solid var(--line)}.sidebar{font:500 12px/1.8 var(--mono);color:var(--muted);display:flex;flex-direction:column;gap:5px}.side-title{font:650 11px/1.8 var(--mono);letter-spacing:.10em;color:var(--blue);text-transform:uppercase}.ledger-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin:0 0 20px}.ledger-kpis dt{font-size:13px;color:var(--muted)}.ledger-kpis dd{font:600 27px/1.4 var(--mono);margin:5px 0 0}.catbar{height:5px;width:100%;display:flex;gap:2px;background:var(--line)}.catbar i:first-child{background:var(--blue)}.catbar i:last-child{background:var(--shade)}.cats{display:flex;gap:20px;margin-top:8px;font:600 12px/1.8 var(--mono);color:var(--muted);flex-wrap:wrap}.cats b{color:var(--blue);font-weight:600}.post-title{font:600 25px/1.3 var(--serif);letter-spacing:-.55px;margin:0 0 9px}.post-title a{display:flex;justify-content:space-between;align-items:baseline;gap:18px}.arrow{font-family:var(--sans);font-size:18px;color:var(--faint)}.summary{font-size:15px;color:var(--body);line-height:1.8;margin:0 0 15px;max-width:650px}.tag-list{display:flex;flex-wrap:wrap;gap:6px 8px;list-style:none;padding:0;margin:0}.tag-list a{display:block;font:600 11px/1.5 var(--mono);padding:4px 8px;border:1px solid var(--line);color:var(--muted)}.tag-list a:hover{color:var(--blue);border-color:var(--blue)}.section h2{font:600 22px/1.35 var(--serif);letter-spacing:-.5px;margin:0}.section-dl{display:grid;grid-template-columns:126px minmax(0,1fr);gap:9px 20px;margin:0;font-size:15px}.section-dl dt{color:var(--muted);display:flex;align-items:baseline;gap:9px;font-weight:600}.section-dl dd{margin:0;min-width:0;overflow-wrap:anywhere}.section-dl dd a,.prose a,.plain-link{color:var(--blue);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}.section-dl dd a:hover,.prose a:hover{color:var(--ink)}.copy{font:600 11px/1.6 var(--mono);color:var(--blue);background:transparent;border:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;margin-left:10px}.small{display:block;color:var(--muted);font-size:13px;line-height:1.7;margin-top:3px}.search-form{display:grid;gap:8px;max-width:650px;margin-top:22px}.search-form label{font-size:14px;color:var(--muted)}.input-group{display:flex;gap:8px}.search-form input{width:100%;min-width:0;padding:13px;background:var(--bg);color:var(--ink);border:1px solid var(--line);font:500 15px/1.5 var(--mono);border-radius:0}.search-form button{padding:0 17px;border:1px solid var(--blue);background:var(--wash);color:var(--blue);font:650 12px/1.5 var(--mono);cursor:pointer}.status-line{padding:18px 42px;color:var(--muted);font:500 13px/1.7 var(--mono);border-bottom:1px solid var(--line)}.terms{padding:25px 42px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:35px}.term{padding:13px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}.term span{color:var(--blue);font:600 12px/2 var(--mono)}.article{max-width:790px;padding:45px 32px 65px;margin:auto}.article-top{border-bottom:1px solid var(--line);padding-bottom:29px;margin-bottom:29px}.article-top h1{font:600 clamp(30px,5vw,47px)/1.17 var(--serif);letter-spacing:-1px;margin:20px 0 12px}.article-top .dek{margin-bottom:20px}.article-meta{font:600 12px/1.6 var(--mono);color:var(--muted);display:flex;gap:12px;flex-wrap:wrap}.prose{font-size:17px;line-height:1.9;color:var(--body);overflow-wrap:anywhere}.prose p{margin:0 0 1.2em}.prose h2{font:600 27px/1.4 var(--serif);color:var(--ink);margin:1.7em 0 .55em}.prose ul{padding-left:22px}.back{display:inline-block;margin-top:32px;color:var(--blue);font:600 13px/1.7 var(--mono)}.site-footer{padding:22px 42px;display:flex;justify-content:space-between;gap:15px;border-top:1px solid var(--line);font:500 12px/1.7 var(--mono);color:var(--muted);flex-wrap:wrap}.site-footer nav{display:flex;flex-wrap:wrap;gap:16px}.site-footer a:hover{text-decoration:underline}.design-credit{flex-basis:100%;font-size:11px;color:var(--muted)}.design-credit a{text-decoration:underline;text-underline-offset:3px}.support-note{margin-top:0;color:var(--body)}.counts{display:flex;gap:20px;align-items:baseline;padding:12px 0}.counts strong{font:650 30px/1 var(--mono);color:var(--blue)}.counts small{color:var(--muted);font-size:12px}.project-title{font:600 23px/1.35 var(--serif);margin:0 0 8px}.project-type{color:var(--blue);font:650 11px/1.7 var(--mono);text-transform:uppercase;letter-spacing:.07em}
+*{box-sizing:border-box}html{background:var(--bg);color:var(--ink)}body{margin:0;font:500 16px/1.75 var(--sans);background:var(--bg)}a{color:inherit;text-decoration:none}a:hover{color:var(--blue)}a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--focus);outline-offset:4px}::selection{background:var(--wash);color:var(--ink)}.skip{position:fixed;left:1rem;top:-5rem;background:var(--paper);padding:10px;z-index:5}.skip:focus{top:1rem}.shell{max-width:1080px;width:calc(100% - 64px);margin:38px auto;min-height:calc(100vh - 76px);border:1px solid var(--line);display:flex;flex-direction:column;background:var(--paper)}.site-header{padding:21px 42px;display:flex;align-items:center;justify-content:space-between;gap:24px;border-bottom:1px solid var(--line)}.brand{font:600 19px/1.5 var(--serif);display:flex;gap:10px;align-items:center;letter-spacing:-.4px}.site-header nav{display:flex;align-items:center;gap:20px;font:600 12px/1.5 var(--mono);color:var(--muted);flex-wrap:wrap}.site-header nav a[aria-current]{color:var(--ink);text-decoration:underline;text-decoration-color:var(--blue);text-decoration-thickness:2px;text-underline-offset:6px}.theme{border:0;background:transparent;color:var(--blue);width:30px;height:30px;font:600 20px/1 var(--sans);cursor:pointer}main{flex:1;min-width:0}.hero{padding:47px 42px 38px;border-bottom:1px solid var(--line);position:relative}.hero h1{font:600 clamp(33px,4.2vw,49px)/1.14 var(--serif);letter-spacing:-1.4px;margin:9px 0 11px}.eyebrow{font:650 11px/1.8 var(--mono);letter-spacing:.13em;color:var(--blue);text-transform:uppercase;display:flex;gap:9px;align-items:center}.eyebrow:before{content:"";width:6px;height:6px;background:var(--blue);display:inline-block}.dek{color:var(--muted);font-size:16px;line-height:1.75;max-width:680px;margin:0}.hero.about{display:flex;gap:22px;align-items:flex-start}.avatar{width:70px;height:70px;object-fit:cover;border-radius:4px;box-shadow:0 0 0 1px var(--line)}.ledger,.post-row,.section{display:grid;grid-template-columns:162px minmax(0,1fr);gap:30px;padding:31px 42px;border-bottom:1px solid var(--line)}.sidebar{font:500 12px/1.8 var(--mono);color:var(--muted);display:flex;flex-direction:column;gap:5px}.side-title{font:650 11px/1.8 var(--mono);letter-spacing:.10em;color:var(--blue);text-transform:uppercase}.ledger-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin:0 0 20px}.ledger-kpis dt{font-size:13px;color:var(--muted)}.ledger-kpis dd{font:600 27px/1.4 var(--mono);margin:5px 0 0}.catbar{height:5px;width:100%;display:flex;gap:2px;background:var(--line)}.catbar i:first-child{background:var(--blue)}.catbar i:last-child{background:var(--shade)}.cats{display:flex;gap:20px;margin-top:8px;font:600 12px/1.8 var(--mono);color:var(--muted);flex-wrap:wrap}.cats b{color:var(--blue);font-weight:600}.post-title{font:600 25px/1.3 var(--serif);letter-spacing:-.55px;margin:0 0 9px}.post-title a{display:flex;justify-content:space-between;align-items:baseline;gap:18px}.arrow{font-family:var(--sans);font-size:18px;color:var(--faint)}.summary{font-size:15px;color:var(--body);line-height:1.8;margin:0 0 15px;max-width:650px}.tag-list{display:flex;flex-wrap:wrap;gap:6px 8px;list-style:none;padding:0;margin:0}.tag-list a{display:block;font:600 11px/1.5 var(--mono);padding:4px 8px;border:1px solid var(--line);color:var(--muted)}.tag-list a:hover{color:var(--blue);border-color:var(--blue)}.section h2{font:600 22px/1.35 var(--serif);letter-spacing:-.5px;margin:0}.section-dl{display:grid;grid-template-columns:126px minmax(0,1fr);gap:9px 20px;margin:0;font-size:15px}.section-dl dt{color:var(--muted);display:flex;align-items:baseline;gap:9px;font-weight:600}.section-dl dd{margin:0;min-width:0;overflow-wrap:anywhere}.section-dl dd a,.prose a,.plain-link{color:var(--blue);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}.section-dl dd a:hover,.prose a:hover{color:var(--ink)}.copy{font:600 11px/1.6 var(--mono);color:var(--blue);background:transparent;border:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;margin-left:10px}.small{display:block;color:var(--muted);font-size:13px;line-height:1.7;margin-top:3px}.search-form{display:grid;gap:8px;max-width:650px;margin-top:22px}.search-form label{font-size:14px;color:var(--muted)}.input-group{display:flex;gap:8px}.search-form input{width:100%;min-width:0;padding:13px;background:var(--bg);color:var(--ink);border:1px solid var(--line);font:500 15px/1.5 var(--mono);border-radius:0}.search-form button{padding:0 17px;border:1px solid var(--blue);background:var(--wash);color:var(--blue);font:650 12px/1.5 var(--mono);cursor:pointer}.status-line{padding:18px 42px;color:var(--muted);font:500 13px/1.7 var(--mono);border-bottom:1px solid var(--line)}.terms{padding:25px 42px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:35px}.term{padding:13px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}.term span{color:var(--blue);font:600 12px/2 var(--mono)}.article{max-width:790px;padding:45px 32px 65px;margin:auto}.article-top{border-bottom:1px solid var(--line);padding-bottom:29px;margin-bottom:29px}.article-top h1{font:600 clamp(30px,5vw,47px)/1.17 var(--serif);letter-spacing:-1px;margin:20px 0 12px}.article-top .dek{margin-bottom:20px}.article-meta{font:600 12px/1.6 var(--mono);color:var(--muted);display:flex;gap:12px;flex-wrap:wrap}.prose{font-size:17px;line-height:1.9;color:var(--body);overflow-wrap:anywhere}.prose p{margin:0 0 1.2em}.prose h2{font:600 25px/1.35 var(--serif);color:var(--ink);margin:1.9em 0 .6em}.prose ul{padding-left:22px;margin:0 0 1.3em}.prose li{margin-bottom:.45em}.prose code{font:500 .87em/1.5 var(--mono);background:var(--wash);color:var(--ink);padding:2px 6px;border-radius:3px}.prose strong{color:var(--ink);font-weight:600}.code-block{margin:1.4em 0 1.6em;border:1px solid var(--line);background:var(--bg);overflow:hidden}.code-head{display:flex;align-items:center;justify-content:space-between;padding:7px 14px;border-bottom:1px solid var(--line-soft);font:500 11px/1.4 var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}.code-head .copy{margin-left:0}.code-block pre{margin:0;padding:16px 18px;overflow-x:auto;font:400 13.5px/1.65 var(--mono);color:var(--ink)}.code-block pre code{background:none;padding:0;font-size:inherit;border-radius:0}.table-wrap{margin:1.4em 0 1.6em;overflow-x:auto;border:1px solid var(--line)}.data-table{width:100%;border-collapse:collapse;font:400 13.5px/1.55 var(--sans);font-variant-numeric:tabular-nums}.data-table th{text-align:left;padding:10px 13px;border-bottom:1px solid var(--line);font:500 11.5px/1.5 var(--mono);color:var(--muted);background:var(--wash);white-space:nowrap}.data-table td{padding:9px 13px;border-bottom:1px solid var(--line-soft);color:var(--body);vertical-align:top}.data-table tr:last-child td{border-bottom:0}.callout{margin:1.5em 0;padding:15px 18px;border-left:3px solid var(--blue);background:var(--wash);font-size:15px;line-height:1.75;color:var(--body)}.callout strong{display:block;font:600 12px/1.6 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--blue);margin-bottom:4px}.figure-svg{margin:1.6em 0;padding:16px 16px 12px;border:1px solid var(--line);background:var(--bg)}.figure-svg svg{display:block;width:100%;height:auto}.figure-svg figcaption{margin-top:10px;padding-top:10px;border-top:1px solid var(--line-soft);font:400 12.5px/1.6 var(--mono);color:var(--muted)}.back{display:inline-block;margin-top:32px;color:var(--blue);font:600 13px/1.7 var(--mono)}.site-footer{padding:22px 42px;display:flex;justify-content:space-between;gap:15px;border-top:1px solid var(--line);font:500 12px/1.7 var(--mono);color:var(--muted);flex-wrap:wrap}.site-footer nav{display:flex;flex-wrap:wrap;gap:16px}.site-footer a:hover{text-decoration:underline}.support-note{margin-top:0;color:var(--body)}.counts{display:flex;gap:20px;align-items:baseline;padding:12px 0}.counts strong{font:650 30px/1 var(--mono);color:var(--blue)}.counts small{color:var(--muted);font-size:12px}.project-title{font:600 23px/1.35 var(--serif);margin:0 0 8px}.project-type{color:var(--blue);font:650 11px/1.7 var(--mono);text-transform:uppercase;letter-spacing:.07em}
 @media(max-width:850px){.shell{width:calc(100% - 30px);margin:15px auto;min-height:calc(100vh - 30px)}.site-header{padding:18px 25px;align-items:start;gap:14px}.site-header nav{gap:12px}.hero{padding:34px 25px 29px}.ledger,.post-row,.section{grid-template-columns:126px minmax(0,1fr);gap:22px;padding:24px 25px}.site-footer,.status-line{padding:18px 25px}.terms{padding:18px 25px}.section-dl{grid-template-columns:100px minmax(0,1fr)}}@media(max-width:580px){.shell{width:100%;margin:0;border-left:0;border-right:0;min-height:100vh}.site-header{display:flex;flex-direction:column;padding:17px 19px;gap:13px}.site-header nav{gap:15px;flex-wrap:wrap}.hero{padding:32px 19px 25px}.hero.about{gap:13px;align-items:flex-start}.hero h1{letter-spacing:-.7px}.ledger,.post-row,.section{display:block;padding:24px 19px}.sidebar{flex-direction:row;gap:10px;flex-wrap:wrap;margin-bottom:12px}.ledger-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 25px}.post-title{font-size:23px}.section h2{margin-bottom:16px}.section-dl{grid-template-columns:87px minmax(0,1fr);font-size:14px;gap:12px}.article{padding:32px 19px 45px}.article .prose{font-size:16px;line-height:1.8}.site-footer{padding:18px 19px}.terms{display:block;padding:10px 19px 30px}.status-line{padding:16px 19px}.counts{flex-wrap:wrap}}@media(prefers-reduced-motion:no-preference){a,button{transition:color .15s,border-color .15s,background-color .15s}}
 
 /* Editorial refinement: a quiet continuous drafting grid, airy two-column ledger, and compact identity. */
@@ -101,7 +356,7 @@ body{font-weight:400;overflow-x:clip}
 .about-avatar{width:56px;height:56px;display:block;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px var(--line)}
 .hero.about h1{font-size:32px;line-height:1.4;margin:0 0 8px;font-weight:400}
 .dek{font-size:16px;line-height:1.9;margin:0;color:var(--muted)}
-.eyeBrow, .side-title{font-weight:500;letter-spacing:.07em}
+.side-title{font-weight:500;letter-spacing:.07em}
 .ledger,.post-row,.section{grid-template-columns:160px minmax(0,1fr);gap:32px;padding:36px 48px}
 .ledger{padding:38px 48px 34px}.sidebar{font-size:12px;font-weight:400;line-height:1.65;gap:6px;align-content:flex-start}.sidebar time{margin-bottom:5px;flex-basis:auto}.post-meta-line{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:11px}.post-meta-line .side-title{font-size:11px;text-transform:none;letter-spacing:0}.post-meta-line>span:before{content:'·';margin-right:8px;color:var(--faint)}
 .ledger-kpis{gap:16px 28px;margin:0 0 24px}.ledger-kpis dt{font-size:13px}.ledger-kpis dd{font:500 24px/1.25 var(--mono);margin:2px 0 0}
@@ -114,39 +369,41 @@ body{font-weight:400;overflow-x:clip}
 .section-dl dt{font-weight:400;align-items:center;gap:9px;color:var(--muted)}.row-icon{width:15px;height:15px;color:var(--faint);flex:none}
 .section-dl dd a{color:var(--ink);text-decoration-color:var(--line);text-underline-offset:4px}.section-dl dd a:hover{color:var(--blue);text-decoration-color:var(--blue)}.section-dl .arrow{font-size:12px;color:var(--faint)}
 .support-note{font-size:15px;line-height:1.75;color:var(--muted);margin:0 0 14px}
-.site-footer{font:400 12px/1.75 var(--mono);padding:28px 48px 32px}.design-credit{font-weight:400}
+.site-footer{font:400 12px/1.75 var(--mono);padding:28px 48px 32px}
 .article-top h1{font-weight:400}.article-meta{font-weight:400}.prose h2{font-weight:500}
 @media(max-width:850px){.shell{width:calc(100% - 26px);margin:16px auto;min-height:calc(100vh - 32px)}.shell:before,.shell:after{display:none}.site-header{padding:16px 20px;gap:12px;min-height:54px}.site-header nav{gap:14px}.hero{padding:34px 20px}.ledger,.post-row,.section{padding:28px 20px;grid-template-columns:126px minmax(0,1fr);gap:22px}.hero.about{grid-template-columns:126px minmax(0,1fr);gap:22px}.site-footer{padding:24px 20px}}
 @media(max-width:580px){.site-header{flex-direction:row;align-items:center;gap:8px;padding:14px 16px}.brand{font-size:17px;gap:6px}.brand-avatar{width:22px;height:22px}.site-header nav{font-size:10px;gap:10px;justify-content:flex-end;flex-wrap:wrap}.theme{width:14px;height:18px;font-size:15px;padding:0}.hero{padding:32px 20px 29px}.hero.about{display:flex;align-items:flex-start;gap:15px}.hero.about h1{font-size:26px;line-height:1.24;letter-spacing:-.55px;margin-bottom:9px}.about-avatar{width:48px;height:48px;flex:none}.hero.about .dek{font-size:16px;line-height:1.65}.ledger,.post-row,.section{display:block;padding:28px 20px}.sidebar{flex-direction:row;gap:10px;margin-bottom:16px;font-size:11px}.sidebar time{margin-bottom:0;flex-basis:auto}.ledger-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 25px;margin-bottom:18px}.ledger-kpis dd{font-size:24px}.section h2{margin-bottom:14px}.section-dl{display:block;font-size:15px;line-height:1.6}.section-dl dt{margin:0 0 3px;font-size:13px}.section-dl dd{margin-bottom:14px}.section-dl dd:last-child{margin-bottom:0}.post-title{font-size:23px}.summary{font-size:15px;line-height:1.95}.cats{font-size:13px;gap:10px 18px}.site-footer{padding:22px 20px}.site-footer nav{gap:12px}.section .support-note{margin-top:0}}
 @media(max-width:350px){.site-header{flex-wrap:wrap}.site-header nav{justify-content:flex-start}}
-
 `;
+
 const client = `(()=>{const root=document.documentElement;const toggle=document.querySelector('[data-theme-toggle]');const dark=()=>root.dataset.theme==='dark'||(!root.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches);toggle?.addEventListener('click',()=>{root.dataset.theme=dark()?'light':'dark';try{localStorage.setItem('birnayt-theme',root.dataset.theme)}catch{}toggle.setAttribute('aria-pressed',String(dark()))});toggle?.setAttribute('aria-pressed',String(dark()));document.querySelectorAll('[data-copy]').forEach(btn=>btn.addEventListener('click',async()=>{const old=btn.textContent;try{await navigator.clipboard.writeText(btn.dataset.copy);btn.textContent=btn.dataset.done;setTimeout(()=>btn.textContent=old,1800)}catch{btn.textContent=old}}))})();`;
 const init = `try{const theme=localStorage.getItem('birnayt-theme');if(theme==='dark'||theme==='light')document.documentElement.dataset.theme=theme}catch{}`;
 const esc=v=>String(v).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+const inline=v=>esc(v).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\[([^\]]+)\]\((https:\/\/[^)]+)\)/g,'<a href="$2">$1 <span class="arrow" aria-hidden="true">↗</span></a>');
 const langPath=(l,path='')=>'/'+l+'/'+path;
 const postPath=(l,p)=>langPath(l,'posts/'+p.slug+'/');
 const tagPath=(l,t)=>langPath(l,'tags/'+encodeURIComponent(t)+'/');
 const catPath=(l,t)=>langPath(l,'categories/'+t+'/');
-const words=(p,l)=>[p[l].title,p[l].summary,...p[l].body.filter(x=>x[0]!=='links').map(x=>x[1])].join(' ').trim().split(/\s+/).length;
+const blockText=b=>b[0]==='p'||b[0]==='h'?b[1]:b[0]==='callout'?b[1]+' '+b[2]:b[0]==='ul'?b[1].join(' '):b[0]==='table'?b[1].join(' ')+' '+b[2].flat().join(' '):b[0]==='svg'?b[1]:'';
+const words=(p,l)=>[p[l].title,p[l].summary,...p[l].body.map(blockText)].join(' ').trim().split(/\s+/).filter(Boolean).length;
 const min=(p,l)=>Math.max(1,Math.ceil(words(p,l)/220));
 const tags=[...new Set(POSTS.flatMap(p=>p.tags))].sort();
 const external=(url,label)=>'<a href="'+esc(url)+'">'+esc(label)+' <span class="arrow" aria-hidden="true">↗</span></a>';
 const tagList=(p,l)=>'<ul class="tag-list">'+p.tags.map(t=>'<li><a href="'+tagPath(l,t)+'">#'+esc(t)+'</a></li>').join('')+'</ul>';
-function header(l,path){const t=CFG[l],alt=l==='en'?'pt':'en';const items=[['tags/',t.tags],['search/',t.search],['projects/',t.projects],['about/',t.about]];return '<header class="site-header"><a class="brand" href="'+langPath(l)+'"><img class="brand-avatar" src="/avatar.jpg" width="24" height="24" alt="">birnayt</a><nav aria-label="'+(l==='en'?'Site':'Site')+'">'+items.map(([route,label])=>'<a href="'+langPath(l,route)+'"'+(path===route?' aria-current="page"':'')+'>'+label+'</a>').join('')+'<a href="'+langPath(alt,path)+'" hreflang="'+(alt==='pt'?'pt-BR':'en')+'" aria-label="'+t.language+'">'+t.lang+'</a><button type="button" class="theme" data-theme-toggle aria-label="'+(l==='en'?'Toggle color theme':'Alternar tema')+'">◐</button></nav></header>'}
-function layout(l,path,title,desc,body,opts={}){const t=CFG[l],alt=l==='en'?'pt':'en',canonical=ORIGIN+langPath(l,path);return '<!doctype html><html lang="'+(l==='pt'?'pt-BR':'en')+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#0c1826"><title>'+esc(title)+' | birnayt</title><meta name="description" content="'+esc(desc)+'"><meta name="author" content="Lucas Farias Rodrigues"><meta property="og:type" content="'+(opts.article?'article':'website')+'"><meta property="og:title" content="'+esc(title)+'"><meta property="og:description" content="'+esc(desc)+'"><meta property="og:url" content="'+canonical+'"><meta property="og:image" content="https://birnayt.com/avatar.jpg"><link rel="canonical" href="'+canonical+'"><link rel="alternate" hreflang="en" href="'+ORIGIN+langPath('en',path)+'"><link rel="alternate" hreflang="pt-BR" href="'+ORIGIN+langPath('pt',path)+'"><link rel="alternate" type="application/rss+xml" title="birnayt RSS" href="'+langPath(l,'feed.xml')+'"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><script>'+init+'</script><link rel="stylesheet" href="/style.css?v=3"></head><body><a class="skip" href="#main">'+(l==='en'?'Skip to content':'Pular para o conteúdo')+'</a><div class="shell">'+header(l,path)+'<main id="main">'+body+'</main><footer class="site-footer"><span>© 2026 Lucas Farias Rodrigues · birnayt</span><nav aria-label="'+t.elsewhere+'"><a href="'+LINKS.github+'">GitHub</a><a href="'+LINKS.linkedin+'">LinkedIn</a><a href="'+LINKS.orcid+'">ORCID</a><a href="mailto:research@birnayt.com">Email</a><a href="'+langPath(l,'feed.xml')+'">RSS</a></nav><small class="design-credit">'+(l==='en'?'Design and structure inspired by':'Design e estrutura inspirados em')+' <a href="https://github.com/mizorewww">mizorewww</a> · <a href="https://mizore.blog/en/about/">'+(l==='en'?'Original blog':'Blog original')+'</a></small></footer></div><script src="/site.js?v=2" defer></script></body></html>'}
+function header(l,path){const t=CFG[l],alt=l==='en'?'pt':'en';const items=[['tags/',t.tags],['search/',t.search],['projects/',t.projects],['about/',t.about]];return '<header class="site-header"><a class="brand" href="'+langPath(l)+'"><img class="brand-avatar" src="/avatar.jpg" width="24" height="24" alt="">birnayt</a><nav aria-label="Site">'+items.map(([route,label])=>'<a href="'+langPath(l,route)+'"'+(path===route?' aria-current="page"':'')+'>'+label+'</a>').join('')+'<a href="'+langPath(alt,path)+'" hreflang="'+(alt==='pt'?'pt-BR':'en')+'" aria-label="'+t.language+'">'+t.lang+'</a><button type="button" class="theme" data-theme-toggle aria-label="'+(l==='en'?'Toggle color theme':'Alternar tema')+'">◐</button></nav></header>'}
+function layout(l,path,title,desc,body,opts={}){const t=CFG[l],canonical=ORIGIN+langPath(l,path);return '<!doctype html><html lang="'+(l==='pt'?'pt-BR':'en')+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#0c1826"><title>'+esc(title)+' | birnayt</title><meta name="description" content="'+esc(desc)+'"><meta name="author" content="Lucas Rodrigues"><meta property="og:type" content="'+(opts.article?'article':'website')+'"><meta property="og:title" content="'+esc(title)+'"><meta property="og:description" content="'+esc(desc)+'"><meta property="og:url" content="'+canonical+'"><meta property="og:image" content="https://birnayt.com/avatar.jpg"><link rel="canonical" href="'+canonical+'"><link rel="alternate" hreflang="en" href="'+ORIGIN+langPath('en',path)+'"><link rel="alternate" hreflang="pt-BR" href="'+ORIGIN+langPath('pt',path)+'"><link rel="alternate" type="application/rss+xml" title="birnayt RSS" href="'+langPath(l,'feed.xml')+'"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><script>'+init+'</script><link rel="stylesheet" href="/style.css?v=4"></head><body><a class="skip" href="#main">'+(l==='en'?'Skip to content':'Pular para o conteúdo')+'</a><div class="shell">'+header(l,path)+'<main id="main">'+body+'</main><footer class="site-footer"><span>© 2026 Lucas Rodrigues · birnayt</span><nav aria-label="'+t.elsewhere+'"><a href="'+LINKS.github+'">GitHub</a><a href="'+LINKS.linkedin+'">LinkedIn</a><a href="'+LINKS.orcid+'">ORCID</a><a href="mailto:apps@birnayt.com">Email</a><a href="'+langPath(l,'feed.xml')+'">RSS</a></nav></footer></div><script src="/site.js?v=2" defer></script></body></html>'}
 function hero(l,title,desc,label){return '<header class="hero"><span class="eyebrow">'+esc(label)+'</span><h1>'+esc(title)+'</h1><p class="dek">'+esc(desc)+'</p></header>'}
 function row(l,p){const t=CFG[l],a=p[l];return '<article class="post-row"><div class="sidebar"><time datetime="'+p.date+'">'+p.date+'</time><span class="post-meta-line"><a class="side-title" href="'+catPath(l,p.category)+'">'+t[p.category]+'</a><span>'+min(p,l)+' '+t.min+'</span></span></div><div><h2 class="post-title"><a href="'+postPath(l,p)+'">'+esc(a.title)+'<span class="arrow" aria-hidden="true">↗</span></a></h2><p class="summary">'+esc(a.summary)+'</p>'+tagList(p,l)+'</div></article>'}
-function home(l){const t=CFG[l],total=POSTS.reduce((a,p)=>a+words(p,l),0),minutes=POSTS.reduce((a,p)=>a+min(p,l),0),count=c=>POSTS.filter(p=>p.category===c).length;return layout(l,'',t.home,t.description,'<h1 class="sr-only">birnayt · '+esc(t.home)+'</h1><section class="ledger" aria-label="'+t.archive+'"><div class="sidebar"><span class="side-title">'+t.archive+'</span><span>2026.12</span><span>'+t.updated+' 2026-12-23</span></div><div><dl class="ledger-kpis"><div><dt>'+t.posts+'</dt><dd>'+POSTS.length+'</dd></div><div><dt>'+t.words+'</dt><dd>'+new Intl.NumberFormat(l==='pt'?'pt-BR':'en').format(total)+'</dd></div><div><dt>'+t.reading+'</dt><dd>'+minutes+'<small> '+t.min+'</small></dd></div><div><dt>'+t.tags+'</dt><dd><a href="'+langPath(l,'tags/')+'">'+tags.length+'</a></dd></div></dl><div class="catbar" aria-hidden="true"><i style="flex:'+count('research')+'"></i><i style="flex:'+count('engineering')+'"></i></div><div class="cats">'+['research','engineering'].map(c=>'<a href="'+catPath(l,c)+'">'+t[c]+' <b>'+count(c)+'</b></a>').join('')+'</div></div></section>'+POSTS.map(p=>row(l,p)).join(''))}
+function home(l){const t=CFG[l],total=POSTS.reduce((a,p)=>a+words(p,l),0),minutes=POSTS.reduce((a,p)=>a+min(p,l),0),count=c=>POSTS.filter(p=>p.category===c).length;return layout(l,'',t.home,t.description,'<h1 class="sr-only">birnayt · '+esc(t.home)+'</h1><section class="ledger" aria-label="'+t.archive+'"><div class="sidebar"><span class="side-title">'+t.archive+'</span><span>2026.12</span><span>'+t.updated+' 2026-12-23</span></div><div><dl class="ledger-kpis"><div><dt>'+t.posts+'</dt><dd>'+POSTS.length+'</dd></div><div><dt>'+t.words+'</dt><dd>'+new Intl.NumberFormat(l==='pt'?'pt-BR':'en').format(total)+'</dd></div><div><dt>'+t.reading+'</dt><dd>'+minutes+'<small> '+t.min+'</small></dd></div><div><dt>'+t.tags+'</dt><dd><a href="'+langPath(l,'tags/')+'">'+tags.length+'</a></dd></div></dl><div class="catbar" aria-hidden="true"><i style="flex:'+count('engineering')+'"></i><i style="flex:'+count('research')+'"></i></div><div class="cats">'+['engineering','research'].map(c=>'<a href="'+catPath(l,c)+'">'+t[c]+' <b>'+count(c)+'</b></a>').join('')+'</div></div></section>'+POSTS.map(p=>row(l,p)).join(''))}
 function lineIcon(k){const paths={GitHub:'<path d="M5 7l4 4-4 4m8 2h7"/>',LinkedIn:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 10v6m4 0v-6m0 2c0-3 5-3 5 0v4"/><circle cx="8" cy="7" r=".7"/>',ORCID:'<circle cx="12" cy="12" r="8"/><path d="M8 10v6m4-6v6h2a3 3 0 0 0 0-6h-2"/><circle cx="8" cy="7" r=".7"/>',RSS:'<path d="M5 5a14 14 0 0 1 14 14M5 11a8 8 0 0 1 8 8"/><circle cx="5" cy="19" r="1"/>',Email:'<rect x="3" y="5" width="18" height="14" rx="1"/><path d="m3 6 9 7 9-7"/>',Zenodo:'<path d="M5 4h14v16H5zM8 9h8l-8 6h8"/>'};return '<svg class="row-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[k]||'<path d="M4 12h16M12 4v16"/>')+'</svg>'}
 function dl(rows){return '<dl class="section-dl">'+rows.map(([k,v])=>'<dt>'+lineIcon(k)+esc(k)+'</dt><dd>'+v+'</dd>').join('')+'</dl>'}
 function section(title,contents){return '<section class="section"><h2>'+esc(title)+'</h2><div>'+contents+'</div></section>'}
-function about(l){const t=CFG[l];return layout(l,'about/',t.about,t.intro,'<header class="hero about"><img class="about-avatar" src="/avatar.jpg" width="56" height="56" alt=""><div><h1>Lucas Farias Rodrigues</h1><p class="dek">'+esc(t.intro)+'</p></div></header>'+
+function about(l){const t=CFG[l];return layout(l,'about/',t.about,t.intro,'<header class="hero about"><img class="about-avatar" src="/avatar.jpg" width="56" height="56" alt=""><div><h1>Lucas Rodrigues</h1><p class="dek">'+esc(t.intro)+'</p></div></header>'+
 section(t.elsewhere,dl([['GitHub',external(LINKS.github,'github.com/birnayt')],['LinkedIn',external(LINKS.linkedin,'lucasfrodriguesb')],['ORCID',external(LINKS.orcid,'0009-0006-5816-4771')],['RSS','<a href="'+langPath(l,'feed.xml')+'">birnayt.com'+langPath(l,'feed.xml')+'</a>']]))+
-section(t.contact,dl([['Email','<a href="mailto:research@birnayt.com">research@birnayt.com</a><button class="copy" data-copy="research@birnayt.com" data-done="'+t.copied+'">'+t.copy+'</button>']]))+
+section(t.contact,dl([['Email','<a href="mailto:apps@birnayt.com">apps@birnayt.com</a><button class="copy" data-copy="apps@birnayt.com" data-done="'+t.copied+'">'+t.copy+'</button><span class="small"><a href="mailto:research@birnayt.com">research@birnayt.com</a><button class="copy" data-copy="research@birnayt.com" data-done="'+t.copied+'">'+t.copy+'</button></span>']]))+
 section(t.citation,dl([['Zenodo',external(LINKS.zenodo,'10.5281/zenodo.25548308')],['GitHub',external(LINKS.benchmark,'io-sc-loco-benchmark')]]))+
 section(t.support,'<p class="support-note">'+t.supportDesc+'</p>'+dl([['GitHub',external(LINKS.contributions,l==='en'?'View merged contributions':'Ver contribuições incorporadas')]]))+
-section(t.details,'<p class="support-note">'+(l==='en'?'Practical software, numerical reliability and reproducible research.':'Software prático, confiabilidade numérica e pesquisa reproduzível.')+'</p><a class="plain-link" href="'+langPath(l,'projects/')+'">'+t.projects+' →</a>'))}
+section(t.details,'<p class="support-note">'+(l==='en'?'Apps, tools, and open-source software.':'Apps, ferramentas e software open source.')+'</p><a class="plain-link" href="'+langPath(l,'projects/')+'">'+t.projects+' →</a>'))}
 async function loadContribs(){
  if(typeof caches==='undefined')return FALLBACK_CONTRIBS;
  try{
@@ -159,13 +416,25 @@ async function loadContribs(){
 }
 function truncate(s,n){const clean=String(s||'').replace(/\s+/g,' ').trim();return clean.length<=n?clean:clean.slice(0,n-1).trimEnd()+'…'}
 function projects(l,contribs=FALLBACK_CONTRIBS){const t=CFG[l],items=[
- ['Pipa Desk','software',LINKS.pipa,l==='en'?'Native remote access to a Mac from iPhone and iPad. A shipped independent software product.':'Acesso remoto nativo a um Mac pelo iPhone e iPad. Um produto de software independente já lançado.'],
- ['IO single-cell LOCO benchmark','research',LINKS.zenodo,l==='en'?'Donor-level immunotherapy response benchmark; public manuscript, code and versioned data archive.':'Benchmark de resposta à imunoterapia no nível do doador, com manuscrito, código e arquivo de dados versionado.']
+ ['Pipa Desk','software',LINKS.pipa,l==='en'?'Native remote access to a Mac from iPhone and iPad.':'Acesso remoto nativo a um Mac pelo iPhone e iPad.'],
+ ['IO single-cell LOCO benchmark','research',LINKS.zenodo,l==='en'?'Donor-level immunotherapy response benchmark across 1.5M harmonized single cells, with public code and data archive.':'Benchmark de resposta à imunoterapia no nível do doador com 1,5 milhão de células harmonizadas, código e arquivo público.']
  ];const prRows=(contribs.featured_prs||[]).slice(0,6).map(pr=>[pr.short_repo||pr.repo.split('/')[1]||pr.repo,external(pr.url,'#'+pr.number+' · '+truncate(pr.title,72))]);prRows.push(['GitHub',external(LINKS.contributions,l==='en'?'See all merged contributions':'Ver todas as contribuições incorporadas')]);return layout(l,'projects/',t.projects,t.projectsIntro,hero(l,t.projects,t.projectsIntro,'Selected work')+items.map(([name,type,url,desc])=>'<section class="post-row"><div class="sidebar"><span class="project-type">'+esc(type==='research'?t.research:type)+'</span></div><div><h2 class="project-title">'+external(url,name)+'</h2><p class="summary">'+esc(desc)+'</p></div></section>').join('')+section(t.openSource,'<div class="counts"><strong>'+esc(contribs.merged_pr_count)+'</strong><small>'+(l==='en'?'merged public pull requests':'pull requests públicos incorporados')+'<br>'+esc(contribs.updated_at)+' · '+esc(contribs.repo_count)+' '+(l==='en'?'external repositories':'repositórios externos')+'</small></div>'+dl(prRows)))}
 function tagIndex(l){const t=CFG[l];return layout(l,'tags/',t.tags,t.description,hero(l,t.tags,l==='en'?'Browse the archive by subject.':'Navegue pelo arquivo por assunto.','Index')+'<div class="terms">'+tags.map(tag=>'<a class="term" href="'+tagPath(l,tag)+'">#'+esc(tag)+'<span>'+POSTS.filter(p=>p.tags.includes(tag)).length+'</span></a>').join('')+'</div>')}
 function listPage(l,path,title,ps){const t=CFG[l];return layout(l,path,title,t.description,hero(l,title,ps.length+' '+(ps.length===1?(l==='en'?'post':'artigo'):t.posts.toLowerCase()),t.archive)+ps.map(p=>row(l,p)).join('')+'<div class="status-line"><a class="plain-link" href="'+langPath(l)+'">← '+t.back+'</a></div>')}
-function search(l,q){const t=CFG[l],normalize=v=>String(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),terms=normalize(q).trim().split(/\s+/).filter(Boolean);const matches=terms.length?POSTS.filter(p=>{const blob=normalize([p[l].title,p[l].summary,...p.tags,...p[l].body.filter(x=>x[0]!=='links').map(x=>x[1])].join(' '));return terms.every(q=>blob.includes(q))}):[];const form='<form class="search-form" action="'+langPath(l,'search/')+'" method="get"><label for="q">'+t.searchLabel+'</label><div class="input-group"><input name="q" type="search" id="q" value="'+esc(q)+'" placeholder="'+t.searchPlaceholder+'" maxlength="120"><button type="submit">'+t.searchButton+'</button></div></form>';return layout(l,'search/',t.search,t.description,'<header class="hero"><span class="eyebrow">'+t.archive+'</span><h1>'+t.search+'</h1>'+form+'</header><div class="status-line" role="status">'+(terms.length?(matches.length?matches.length+' '+(matches.length===1?(l==='en'?'post':'artigo'):t.posts.toLowerCase()):t.noResults):t.searchPrompt)+'</div>'+matches.map(p=>row(l,p)).join(''))}
-function article(l,p){const t=CFG[l],a=p[l],path='posts/'+p.slug+'/';const body=a.body.map(([kind,value])=>kind==='h'?'<h2>'+esc(value)+'</h2>':kind==='p'?'<p>'+esc(value)+'</p>':'<ul>'+value.map(([label,href])=>'<li>'+external(href,label)+'</li>').join('')+'</ul>').join('');return layout(l,path,a.title,a.summary,'<article class="article"><header class="article-top"><div class="article-meta"><time datetime="'+p.date+'">'+p.date+'</time><a href="'+catPath(l,p.category)+'">'+t[p.category]+'</a><span>'+min(p,l)+' '+t.min+'</span><span>Lucas Farias Rodrigues</span></div><h1>'+esc(a.title)+'</h1><p class="dek">'+esc(a.summary)+'</p>'+tagList(p,l)+'</header><div class="prose">'+body+'</div><a class="back" href="'+langPath(l)+'">← '+t.back+'</a></article>',{article:true})}
+function search(l,q){const t=CFG[l],normalize=v=>String(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),terms=normalize(q).trim().split(/\s+/).filter(Boolean);const matches=terms.length?POSTS.filter(p=>{const blob=normalize([p[l].title,p[l].summary,...p.tags,...p[l].body.map(blockText)].join(' '));return terms.every(q=>blob.includes(q))}):[];const form='<form class="search-form" action="'+langPath(l,'search/')+'" method="get"><label for="q">'+t.searchLabel+'</label><div class="input-group"><input name="q" type="search" id="q" value="'+esc(q)+'" placeholder="'+t.searchPlaceholder+'" maxlength="120"><button type="submit">'+t.searchButton+'</button></div></form>';return layout(l,'search/',t.search,t.description,'<header class="hero"><span class="eyebrow">'+t.archive+'</span><h1>'+t.search+'</h1>'+form+'</header><div class="status-line" role="status">'+(terms.length?(matches.length?matches.length+' '+(matches.length===1?(l==='en'?'post':'artigo'):t.posts.toLowerCase()):t.noResults):t.searchPrompt)+'</div>'+matches.map(p=>row(l,p)).join(''))}
+function renderBlock(t,b){
+ const [kind]=b;
+ if(kind==='h')return '<h2>'+esc(b[1])+'</h2>';
+ if(kind==='p')return '<p>'+inline(b[1])+'</p>';
+ if(kind==='ul')return '<ul>'+b[1].map(item=>'<li>'+inline(item)+'</li>').join('')+'</ul>';
+ if(kind==='callout')return '<aside class="callout"><strong>'+esc(b[1])+'</strong>'+inline(b[2])+'</aside>';
+ if(kind==='code')return '<figure class="code-block"><div class="code-head"><span>'+esc(b[1])+'</span><button type="button" class="copy" data-copy="'+esc(b[2])+'" data-done="'+t.copied+'">'+t.copy+'</button></div><pre><code>'+esc(b[2])+'</code></pre></figure>';
+ if(kind==='table')return '<div class="table-wrap"><table class="data-table"><thead><tr>'+b[1].map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+b[2].map(r=>'<tr>'+r.map(c=>'<td>'+inline(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+ if(kind==='svg')return '<figure class="figure-svg">'+b[2]+'<figcaption>'+esc(b[1])+'</figcaption></figure>';
+ if(kind==='links')return '<ul>'+b[1].map(([label,href])=>'<li>'+external(href,label)+'</li>').join('')+'</ul>';
+ return '';
+}
+function article(l,p){const t=CFG[l],a=p[l],path='posts/'+p.slug+'/';const body=a.body.map(b=>renderBlock(t,b)).join('');return layout(l,path,a.title,a.summary,'<article class="article"><header class="article-top"><div class="article-meta"><time datetime="'+p.date+'">'+p.date+'</time><a href="'+catPath(l,p.category)+'">'+t[p.category]+'</a><span>'+min(p,l)+' '+t.min+'</span><span>Lucas Rodrigues</span></div><h1>'+esc(a.title)+'</h1><p class="dek">'+esc(a.summary)+'</p>'+tagList(p,l)+'</header><div class="prose">'+body+'</div><a class="back" href="'+langPath(l)+'">← '+t.back+'</a></article>',{article:true})}
 function rss(l){return '<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>birnayt</title><link>'+ORIGIN+langPath(l)+'</link><description>'+esc(CFG[l].description)+'</description><language>'+(l==='pt'?'pt-BR':'en')+'</language>'+POSTS.map(p=>'<item><title>'+esc(p[l].title)+'</title><link>'+ORIGIN+postPath(l,p)+'</link><guid isPermaLink="true">'+ORIGIN+postPath(l,p)+'</guid><pubDate>'+new Date(p.date+'T00:00:00Z').toUTCString()+'</pubDate><description>'+esc(p[l].summary)+'</description></item>').join('')+'</channel></rss>'}
 function sitemap(){const paths=['','tags/','search/','about/','projects/',...POSTS.map(p=>'posts/'+p.slug+'/'),...tags.map(t=>'tags/'+t+'/'),'categories/research/','categories/engineering/'];return '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+['en','pt'].flatMap(l=>paths.map(p=>'<url><loc>'+ORIGIN+langPath(l,p)+'</loc></url>')).join('')+'</urlset>'}
 const favicon='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="8" fill="#0c1826"/><path d="M17 15h18q13 0 13 10 0 6-6 8 8 2 8 9 0 11-14 11H17zm8 7v9h10q5 0 5-4.5T35 22zm0 16v8h11q6 0 6-4t-6-4z" fill="#82bbfa"/></svg>';
