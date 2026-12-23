@@ -96,6 +96,8 @@ for(const lang of ['en','pt']){
  assert.match(html,lang==='en'?/expert 0 in layers 3 and 60/:/especialista 0 nas camadas 3 e 60/);
  assert.match(html,lang==='en'?/reference starts from the final variant/:/referência parte da saída da MoE/);
  assert.match(html,/verification\/vllm_bf16\/dsv3_bounds\.json/);
+ assert.match(html,/verification\/infer_climb/);
+ assert.match(html,/1d17129/);
  assert.match(html,/ARM64/);
  assert.equal((html.match(/class="data-table"/g)||[]).length,3);
  assert.doesNotMatch(html,/<title>[^<]*(?:Lean|nanoda)|141\s*\/\s*141/i);
