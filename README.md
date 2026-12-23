@@ -23,3 +23,5 @@ The canonical domain has a Cloudflare-managed TLS certificate. Existing mail DNS
 ## Design inspiration
 
 The editorial layout, navigation and archive structure are inspired by [mizorewww](https://github.com/mizorewww) and the [mizore.blog](https://mizore.blog/en/about/) site. This implementation uses original code, colors and content.
+
+The site serves the public GitHub profile photo from `/avatar.jpg` without third-party requests. The current snapshot is the 160 × 160 JPEG from https://avatars.githubusercontent.com/u/43897881?v=4&s=160, embedded as `AVATAR_JPEG` in the Worker. Refresh that constant if the profile photo changes.

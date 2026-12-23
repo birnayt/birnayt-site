@@ -14,3 +14,16 @@ assert.equal((await request('/en/','POST')).status,405);
 assert.equal(await (await request('/en/','HEAD')).text(),'');
 assert.doesNotMatch(await (await request('/en/about/')).text(),/gmail\.com/i);
 console.log(routes.length+' public routes, search, language, redirects, privacy, 404, HEAD and method checks pass');
+const avatar=await request('/avatar.jpg');
+assert.equal(avatar.status,200);assert.equal(avatar.headers.get('Content-Type'),'image/jpeg');
+const avatarBytes=new Uint8Array(await avatar.arrayBuffer());assert.equal(avatarBytes[0],255);assert.equal(avatarBytes[1],216);
+for(const lang of ['en','pt']){
+ const about=await (await request('/'+lang+'/about/')).text();
+ assert.match(about,/class="brand-avatar" src="\/avatar\.jpg"/);
+ assert.match(about,/class="about-avatar" src="\/avatar\.jpg"/);
+ assert.doesNotMatch(about,/avatar-fallback/);
+ assert.doesNotMatch(about,/beyond.?anvil/i);
+ const archive=await (await request('/'+lang+'/')).text();
+ assert.match(archive,/class="ledger"/);assert.doesNotMatch(archive,/class="hero"/);
+}
+console.log('Public avatar, both language profile photos and direct archive layout pass');
