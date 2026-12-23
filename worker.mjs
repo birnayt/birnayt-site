@@ -115,154 +115,73 @@ const RESEARCH_RECORDS=[
 const researchDoi=r=>'https://doi.org/'+r.doi;
 const researchRepo=r=>'https://github.com/birnayt/'+r.repo;
 
-const SVG_FPCERT_ABLATION = `<svg viewBox="0 0 680 232" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="fpcert 270-unit production GPU IR corpus ablation across three iterations">
-<rect x="0" y="0" width="680" height="232" fill="none"/>
-<text x="16" y="24" font-family="var(--mono)" font-size="11" fill="var(--muted)">PRODUCTION GPU IR CORPUS (270 REAL UNITS: 129 TTIR, 81 CUDA PTX, 60 TRITON PTX)</text>
-<line x1="230" y1="42" x2="230" y2="196" stroke="var(--line)"/>
-<line x1="335" y1="42" x2="335" y2="196" stroke="var(--line-soft)"/>
-<line x1="440" y1="42" x2="440" y2="196" stroke="var(--line-soft)"/>
-<line x1="545" y1="42" x2="545" y2="196" stroke="var(--line-soft)"/>
-<line x1="650" y1="42" x2="650" y2="196" stroke="var(--line-soft)"/>
-<text x="230" y="214" font-family="var(--mono)" font-size="10" fill="var(--muted)" text-anchor="middle">0%</text>
-<text x="335" y="214" font-family="var(--mono)" font-size="10" fill="var(--muted)" text-anchor="middle">25%</text>
-<text x="440" y="214" font-family="var(--mono)" font-size="10" fill="var(--muted)" text-anchor="middle">50%</text>
-<text x="545" y="214" font-family="var(--mono)" font-size="10" fill="var(--muted)" text-anchor="middle">75%</text>
-<text x="650" y="214" font-family="var(--mono)" font-size="10" fill="var(--muted)" text-anchor="middle">100%</text>
-<text x="16" y="68" font-family="var(--mono)" font-size="11" fill="var(--ink)">PTX Stage B resolved</text>
-<rect x="230" y="52" width="420" height="22" rx="2" fill="var(--blue)"/>
-<text x="240" y="67" font-family="var(--mono)" font-size="10.5" fill="var(--bg)">141/141 (100%, 0 timeouts vs 64 baseline)</text>
-<text x="16" y="104" font-family="var(--mono)" font-size="11" fill="var(--ink)">CUDA C++ .ptx precision</text>
-<rect x="230" y="88" width="420" height="22" rx="2" fill="var(--blue)"/>
-<text x="240" y="103" font-family="var(--mono)" font-size="10.5" fill="var(--bg)">6/6 genuine SAT (100.0%)</text>
-<text x="16" y="140" font-family="var(--mono)" font-size="11" fill="var(--ink)">Triton .ttir precision</text>
-<rect x="230" y="124" width="289" height="22" rx="2" fill="var(--shade)"/>
-<text x="526" y="139" font-family="var(--mono)" font-size="10.5" fill="var(--ink)">11/16 (68.8%)</text>
-<text x="16" y="176" font-family="var(--mono)" font-size="11" fill="var(--ink)">Triton .ptx precision</text>
-<rect x="230" y="160" width="4" height="22" rx="1" fill="var(--muted)"/>
-<text x="242" y="175" font-family="var(--mono)" font-size="10.5" fill="var(--muted)">0/6 (0.0%, use .ttir instead)</text>
-</svg>`;
+function fpcertChart(lang){
+ const en=lang==='en';
+ const label=en?'SAT alerts by IR format. Solid bars show genuine alerts. Hatching indicates false alerts.':'Alertas SAT por formato. Barras sólidas indicam alertas confirmados. Hachuras indicam alertas falsos.';
+ const rows=[['CUDA PTX',6,0],['Triton TTIR',11,5],['Triton PTX',0,6]];
+ return `<svg viewBox="0 0 640 222" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${label}" style="font:17px var(--mono);fill:var(--ink)">
+ <defs><pattern id="fp-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="var(--line-soft)"/><path d="M0 0V7" stroke="var(--muted)" stroke-width="4"/></pattern></defs>
+ <rect x="14" y="12" width="20" height="20" fill="var(--blue)"/><text x="44" y="28">${en?'Genuine':'Confirmados'}</text>
+ <rect x="228" y="12" width="20" height="20" fill="url(#fp-hatch)"/><text x="258" y="28">${en?'False alerts':'Alertas falsos'}</text>
+ ${rows.map(([name,ok,fp],i)=>`<g transform="translate(0 ${56+i*54})"><text x="14" y="22">${name}</text><rect x="150" width="${ok*24}" height="30" fill="var(--blue)"/><rect x="${150+ok*24}" width="${fp*24}" height="30" fill="url(#fp-hatch)"/><text x="624" y="22" text-anchor="end">${ok}/${ok+fp}</text></g>`).join('')}
+ </svg>`;
+}
 
 const POSTS = [
 {
  slug:'fpcert-gpu-ir-verifier', date:'2026-12-23', category:'engineering', tags:['numerics','compilers','gpu','formal-verification','open-source'],
  en:{
-  title:'Verifying compiled GPU kernels with Z3 and Lean 4: why I built fpcert',
-  summary:'An Apache-2.0 static and symbolic floating-point verifier for compiled PTX, Triton MLIR, and LLVM IR. Real Blackwell NVFP4 and FP8 bugs, a 270-kernel production ablation, and honest limitations.',
+  title:"How −17 turns into NaN in a GPU router",
+  summary:"The FP32 addition that erased a routing score, how to reproduce it on a CPU with fpcert, and what the solver can establish about a fix.",
   body:[
-   ['p','Modern inference and training kernels rarely fail in ways that eager PyTorch tests catch. The bugs live inside compiled IR: narrow formats (`FP16`, `BF16`, `FP8 E4M3`, `NVFP4 E2M1`, `E8M0`), flush-to-zero modes, and target instructions like Blackwell `cvt.rn.satfinite.e2m1x2` or Triton `tl.clamp` without `PropagateNan.ALL`.'],
-   ['p','I released [fpcert](https://github.com/birnayt/fpcert) (Apache-2.0) to audit compiled **PTX**, **Triton MLIR (`.ttir`)**, and **LLVM IR** directly. You point it at a compiled kernel or a Python `.whl` archive, and it searches for silent numerical failures (`NaN` injection, division by zero, saturation sign-flips, and catastrophic cancellation), checks candidate patches differentially, and can emit standalone Lean 4 theorems over an extracted guarded arithmetic model.'],
-   ['h','Two hardware bugs eager mode never hits'],
-   ['p','In [NVIDIA/TensorRT-LLM #24462](https://github.com/NVIDIA/TensorRT-LLM/pull/24462) (reviewer-approved, open), an all-zero NVFP4 block sets `sfScale = 0.0` (`0x00000000`). The kernel takes `rcp(0.0) = +inf`, multiplies `0.0 * +inf = NaN`, and feeds `NaN` into Blackwell `cvt.rn.satfinite.e2m1x2.f32`. That instruction silently encodes `NaN` as `+6.0` (`0x77`) instead of `0.0` (`0x00`). Guarding on the post-narrowing `SFValue != 0.0f` fixes the bug with zero extra physical registers on `ptxas -v`.'],
-   ['p','Across [vLLM #76940](https://github.com/vllm-project/vllm/pull/76940), [SGLang #60620](https://github.com/sgl-project/sglang/pull/60620), and [FBGEMM #7088](https://github.com/pytorch/FBGEMM/pull/7088) (all open), fused `silu * up` block-FP8 quantization kernels narrow products before block max reduction. For two strictly positive finite FP16 inputs (`0x5eae = +427.5` and `0x5be0 = +252.0`), the product `+107730.0` overflows FP16 (`65504.0`) to `+inf`, pushes the block scale to `+inf`, turns all 127 sibling lanes in the 128-element group into `NaN`, and `tl.clamp` without `PropagateNan.ALL` swallows real `NaN` inputs into `-448.0` or `+448.0`.'],
-   ['h','How the three-stage pipeline works'],
-   ['p','`fpcert` lifts PTX, Triton `.ttir`, and LLVM IR (or PTX extracted directly from Python wheels via `fpcert scan-wheel`) into a typed SSA IR (`NumIR`) that preserves explicit hardware flags (`FTZ`, `satfinite`, `PropagateNan`, `e2m1x2`, `e4m3`, `e8m0`). From there, verification runs in three stages:'],
-   ['ul',[
-    '**Stage A (Abstract interpretation, `< 5 ms/kernel`):** tracks extended intervals, a 9-bit IEEE special-value domain (`+/-0`, `+/-inf`, `NaN`, finite), FTZ behavior, and control-flow guards to prune clean kernels quickly.',
-    '**Stage B (Cone slicing + Z3 `QF_FP`/`QF_BV` + MPFR-200):** slices each suspicious instruction backward to its transitive cone of influence, solves bit-exact IEEE-754 and microscaling constraints to synthesize minimal hex counterexamples (`SAT`), or proves a candidate patch fixes the slice (`UNSAT`). `verify-ir` also parses PTX `.reg` declarations and user-supplied `ptxas -v` logs to catch register or spill regressions.',
-    '**Stage C (Lean 4 structural certification):** for supported arithmetic cones, `certify-ir` emits a standalone zero-Mathlib Lean 4 theorem independently typechecked by `nanoda_bin` (2,230 declarations in the NVFP4 example, axioms limited to `propext` and `Quot.sound`).'
-   ]],
-   ['h','Production corpus ablation (270 real GPU IR units)'],
-   ['p','Instead of testing only on synthetic compiler fixtures, I measured three development iterations apples-to-apples on a fixed corpus of **270 compiled GPU IR units** extracted from production kernels: **129 Triton `.ttir`**, **81 CUDA C++ `.ptx`**, and **60 Triton-lowered `.sm90.ptx`** units (zero synthetic lit fixtures).'],
-   ['svg','Iteration 3 (fpcert 0.1.0) precision and PTX Stage B resolution across 270 real production GPU IR units.',SVG_FPCERT_ABLATION],
-   ['table',
-    ['Metric','Iteration 1 (baseline)','Iteration 2 (cone slicing)','Iteration 3 (fpcert 0.1.0)'],
-    [
-     ['PTX Stage B resolved','0 / 147 (0.0%)','141 / 141 (100%)','141 / 141 (100%)'],
-     ['PTX SIGKILL timeouts','64','0','0'],
-     ['OverflowError / Z3Exception','3 / 1','0 / 1','0 / 0'],
-     ['CUDA C++ .ptx genuine / SAT','0 / 0','6 / 16 (37.5%)','6 / 6 (100.0%)'],
-     ['Triton .ttir genuine / SAT','0 / 21 (0.0%)','4 / 13 (30.8%)','11 / 16 (68.8%)'],
-     ['Triton .ptx genuine / SAT','0 / 0','0 / 10 (100% FP)','0 / 6 (100% FP)'],
-     ['Overall genuine / total SAT','0 / 21 (0.0%)','10 / 39 (25.6%)','17 / 28 (60.7%)'],
-     ['Overall false-positive rate','100.0%','74.4%','39.3%'],
-     ['Known-target rediscovery','0 / 5','3 / 5','5 / 5']
-    ]
-   ],
-   ['p','Per-target backward cone slicing eliminated all 64 `SIGKILL` timeouts in PTX. Adding a finite float-bit input contract for untyped `ld.global.b16`/`b32`/`b64` loads feeding only float bitcasts removed 8 raw-bit `NaN` false positives on Triton `.ptx` and pushed CUDA C++ `.ptx` precision to `6 / 6` (`100%`). Of the 11 remaining false positives across 270 units, 10 stem from host-side or cross-kernel preconditions invisible in single-kernel IR, and 1 is a multi-dimensional masked store abstraction gap.'],
-   ['callout','Honest scope and limitations','Triton-lowered `.ptx` still has `0 / 6` true positives (`100%` FP) because PTX lowering strips high-level mask and tensor-layout semantics that stay visible in `.ttir`; always audit Triton kernels at `.ttir` when available. Transcendentals (`exp`, `log`, `tanh`, `erf`) and `.approx` PTX ops use piecewise/rational SMT encodings and MPFR-200 replay, so some patched transcendental cones return `UNKNOWN` instead of `UNSAT`. Stage C proves theorems over an extracted guarded structural model rather than a mechanized full-ISA semantics, so the IR frontends, cone slicer, Z3 solver, and guard extractor remain in the TCB. `verify-ir` parses user-supplied `ptxas -v` logs and does not invoke `ptxas` itself.'],
-   ['h','Reproduce on CPU in 30 seconds'],
-   ['p','The repository ships five self-contained public examples (`TensorRT-LLM`, `vLLM`, `SGLang`, `TransformerEngine`, and `oneDNN`) that run locally on CPU with Python >= 3.11 and no GPU required:'],
-   ['code','bash',`git clone https://github.com/birnayt/fpcert.git fpcert
-cd fpcert
-pip install -e ".[smt]"
-fpcert verify-ir \\
-  --orig examples/trtllm_fp4_converter/orig.ptx \\
-  --patched examples/trtllm_fp4_converter/patched.ptx \\
-  --property NO_SILENT_SATURATION_CORRUPTION \\
-  --bound ld_2=1.0,100.0`],
-   ['p','Every upstream patch submitted from this work was validated bit-for-bit on real NVIDIA RTX 5090 (`sm_120`) hardware (and Intel Xeon AVX-512 for `oneDNN #6896`), checking both clean-input parity and `ptxas -v` register counts so numerical fixes never regress occupancy or introduce spills.'],
-   ['links',[
-    ['fpcert on GitHub (Apache-2.0)','https://github.com/birnayt/fpcert'],
-    ['NVIDIA/TensorRT-LLM #24462 (reviewer-approved, open)','https://github.com/NVIDIA/TensorRT-LLM/pull/24462'],
-    ['uxlfoundation/oneDNN #6896 (reviewer-approved, open)','https://github.com/uxlfoundation/oneDNN/pull/6896'],
-    ['NVIDIA/TransformerEngine #4180 (open)','https://github.com/NVIDIA/TransformerEngine/pull/4180'],
-    ['flashinfer-ai/flashinfer #11234 (open)','https://github.com/flashinfer-ai/flashinfer/pull/11234'],
-    ['vllm-project/vllm #76940 (open)','https://github.com/vllm-project/vllm/pull/76940'],
-    ['sgl-project/sglang #60334 (open)','https://github.com/sgl-project/sglang/pull/60334'],
-    ['sgl-project/sglang #60620 (open)','https://github.com/sgl-project/sglang/pull/60620'],
-    ['pytorch/FBGEMM #7088 (open)','https://github.com/pytorch/FBGEMM/pull/7088'],
-    ['deepseek-ai/DeepGEMM #593 (open)','https://github.com/deepseek-ai/DeepGEMM/pull/593']
-   ]]
+   ["p", "Set every selected logit in an SGLang mixture-of-experts router to `−17`. The scores should be small and positive. In the affected Triton path, every score becomes zero. The first visible failure is a NaN in the routing weights. The rounding error happens three operations earlier."],
+   ["p", "The router computes `sqrt(log(1 + exp(x)))`. At `x = −17`, the exponential is about `4.14 × 10⁻⁸`. The midpoint between 1 and the next larger FP32 value is `1 + 2⁻²⁴`. The sum falls below that midpoint and rounds to 1. The logarithm and square root both give zero. When every selected score vanishes, normalizing the scores gives `0 / 0`."],
+   ["h", "Reproduce the failure on a CPU"],
+   ["p", "I built [fpcert](https://github.com/birnayt/fpcert) to turn floating-point failures into concrete inputs for a regression test. The example below needs Python 3.11 or newer and a POSIX shell. It runs on CPU without CUDA."],
+   ["code", "bash", "git clone https://github.com/birnayt/fpcert.git\ncd fpcert\npython3 -m venv .venv\n. .venv/bin/activate\npython -m pip install -e \".[smt]\"\nfpcert verify-ir \\\n  --orig examples/sglang_hash_topk/orig.ttir \\\n  --patched examples/sglang_hash_topk/patched.ttir \\\n  --property NO_UNEXPECTED_NAN"],
+   ["p", "On the original TTIR, Z3 finds `load_6 = 0xc1880000`, the FP32 encoding of `−17`. Replaying the input in the model produces `NaN`. On the patched TTIR, the same property returns `UNSAT`. Inspect the witness with `--json`."],
+   ["callout", "What the example covers", "The reduced TTIR divides one score by itself. Its patch uses a negative-tail branch and a safe denominator. [SGLang #60334](https://github.com/sgl-project/sglang/pull/60334) uses a compensated formula and adds an epsilon to the sum. A [reviewer](https://github.com/sgl-project/sglang/pull/60334#pullrequestreview-6457076991) reproduced the upstream failure and checked the patch on eight H20 GPUs with synthetic inputs."],
+   ["h", "Why the instruction matters"],
+   ["p", "In the [vLLM example](https://github.com/birnayt/fpcert/tree/main/examples/vllm_silu_mul_quant), two positive FP16 inputs, `427.5` and `252`, have a product of `107730`. Narrowing that product to FP16 produces infinity. The next division yields NaN, which `maxnum` turns into `−448`. Both versions use the same load IDs for the bounds. This scalar example isolates the sign flip. The [GPU tests](https://github.com/vllm-project/vllm/pull/76940) separately show 127 finite neighbors becoming NaN during dequantization."],
+   ["p", "In [TensorRT-LLM #24462](https://github.com/NVIDIA/TensorRT-LLM/pull/24462), Blackwell encodes a pair of NaNs as `0x77` in E2M1. A zero block should contain `0x00`. Both payloads dequantize to zero because the scale is zero. The difference matters to callers that inspect the bytes."],
+   ["p", "The PR checks `vecMax != 0`. The reduced PTX checks `SFValue != 0` after E4M3 conversion. A zero lane next to `2⁻¹⁰` at global scale 1 illustrates the difference. The maximum is positive but the scale rounds to zero. The example verifies the stronger guard in that model. Whether this mixed case reaches the deployed kernel is a separate question."],
+   ["h", "How much of a patch did I check?"],
+   ["p", "fpcert lifts PTX, Triton MLIR and LLVM IR into a shared graph. Stage A tracks intervals, nine IEEE value classes and flush-to-zero behavior. Stage B traces the dependencies of a target and asks Z3 for a violating input using floating-point and bit-vector constraints. I use MPFR selectively, including for cancellation checks. Approximate operations and loop summaries can limit the result. `UNKNOWN` is inconclusive."],
+   ["p", "`PATCH_VERIFIED_FIX` covers the selected property and input assumptions. A clean-domain equivalence check is a separate Python API option. For supported patterns, optional Lean 4 theorems describe an extracted arithmetic model. `nanoda_bin` can independently check these theorems. The frontend, guard extraction and Z3 remain trusted. Standard CI builds the Lean libraries and can skip the external checks."],
+   ["h", "What the 28 alerts tell us"],
+   ["p", "I compared three development snapshots on 270 compiled GPU IR units. The 60 Triton PTX files come from a subset of the 129 Triton TTIR units. The other 81 units are CUDA C++ PTX. Multiple settings changed together, including the default input contract."],
+   ["svg", "Genuine findings / SAT alerts. Each segment counts alerts. Triton TTIR preserved useful mask and layout information.",fpcertChart('en')],
+   ["table", ["Measure", "Baseline", "Iteration 2", "v0.1.0"], [["PTX targets resolved", "0 / 147", "141 / 147", "141 / 147"], ["Excluded targets", "0", "6", "6"], ["SIGKILL timeouts", "64", "0", "0"], ["Genuine / SAT", "0 / 21", "10 / 39", "17 / 28"], ["False alerts / SAT", "21 / 21", "29 / 39", "11 / 28"]]],
+   ["p", "Stage B resolved 95.9% of the original PTX targets. Six were excluded for unsupported operations. I classified 11 of 28 SAT alerts as false (39.3%). Ten depended on caller or cross-kernel assumptions and one involved a masked store. The [aggregate results](https://github.com/birnayt/fpcert/blob/8e1fddc/benchmarks/production_ablation.md) cannot establish recall or a false-positive rate. The full corpus and per-alert labels are unavailable."],
+   ["p", "For a Triton kernel I would start with TTIR, record the assumptions about the inputs and replay the counterexample in the actual kernel. The upstream reports below describe the hardware tests, register counts and timings available for each case."],
+   ["links", [["fpcert on GitHub", "https://github.com/birnayt/fpcert"], ["NVIDIA/TensorRT-LLM #24462", "https://github.com/NVIDIA/TensorRT-LLM/pull/24462"], ["uxlfoundation/oneDNN #6896", "https://github.com/uxlfoundation/oneDNN/pull/6896"], ["NVIDIA/TransformerEngine #4180", "https://github.com/NVIDIA/TransformerEngine/pull/4180"], ["flashinfer-ai/flashinfer #11234", "https://github.com/flashinfer-ai/flashinfer/pull/11234"], ["vllm-project/vllm #76940", "https://github.com/vllm-project/vllm/pull/76940"], ["sgl-project/sglang #60334", "https://github.com/sgl-project/sglang/pull/60334"], ["sgl-project/sglang #60620", "https://github.com/sgl-project/sglang/pull/60620"], ["pytorch/FBGEMM #7088", "https://github.com/pytorch/FBGEMM/pull/7088"], ["deepseek-ai/DeepGEMM #593", "https://github.com/deepseek-ai/DeepGEMM/pull/593"]]]
   ]
  },
  pt:{
-  title:'Verificando kernels de GPU compilados com Z3 e Lean 4: por que criei o fpcert',
-  summary:'Um verificador estático e simbólico de ponto flutuante (Apache-2.0) para PTX, Triton MLIR e LLVM IR compilados. Bugs reais em Blackwell NVFP4 e FP8, ablação em 270 kernels de produção e limites honestos.',
+  title:"Como −17 vira NaN em um roteador de GPU",
+  summary:"Uma soma em FP32 zera os pesos de roteamento. Veja como reproduzir o problema na CPU com o fpcert e o que dá para verificar sobre a correção.",
   body:[
-   ['p','Kernels modernos de inferência e treino raramente falham de um jeito que testes comuns em PyTorch peguem. Os bugs moram no IR compilado: formatos estreitos (`FP16`, `BF16`, `FP8 E4M3`, `NVFP4 E2M1`, `E8M0`), modos flush-to-zero e instruções específicas do silício como `cvt.rn.satfinite.e2m1x2` em Blackwell ou `tl.clamp` no Triton sem `PropagateNan.ALL`.'],
-   ['p','Publiquei o [fpcert](https://github.com/birnayt/fpcert) (Apache-2.0) para auditar diretamente **PTX**, **Triton MLIR (`.ttir`)** e **LLVM IR** compilados. Você aponta para um kernel compilado ou um arquivo `.whl` de Python, e ele procura falhas numéricas silenciosas (injeção de `NaN`, divisão por zero, inversão de sinal por saturação e cancelamento catastrófico), verifica patches diferencialmente e pode emitir teoremas independentes em Lean 4 sobre um modelo aritmético extraído.'],
-   ['h','Dois bugs de hardware que o modo eager nunca dispara'],
-   ['p','No [NVIDIA/TensorRT-LLM #24462](https://github.com/NVIDIA/TensorRT-LLM/pull/24462) (aprovado por revisor, aberto), um bloco NVFP4 todo zerado gera `sfScale = 0.0` (`0x00000000`). O kernel calcula `rcp(0.0) = +inf`, multiplica `0.0 * +inf = NaN` e passa `NaN` para `cvt.rn.satfinite.e2m1x2.f32` em Blackwell. Essa instrução codifica `NaN` silenciosamente como `+6.0` (`0x77`) em vez de `0.0` (`0x00`). Guardar `SFValue != 0.0f` depois da conversão elimina o bug com zero registradores físicos extras no `ptxas -v`.'],
-   ['p','Nos kernels de quantização FP8 fundidos `silu * up` do [vLLM #76940](https://github.com/vllm-project/vllm/pull/76940), [SGLang #60620](https://github.com/sgl-project/sglang/pull/60620) e [FBGEMM #7088](https://github.com/pytorch/FBGEMM/pull/7088) (todos abertos), duas entradas FP16 estritamente positivas e finitas (`0x5eae = +427.5` e `0x5be0 = +252.0`) produzem `+107730.0`, estouram o limite de FP16 (`65504.0`) para `+inf`, levam a escala do bloco para `+inf` e envenenam as outras 127 posições do grupo de 128 elementos com `NaN`. Além disso, `tl.clamp` sem `PropagateNan.ALL` mascara `NaN` reais para `-448.0` ou `+448.0`.'],
-   ['h','Como funciona o pipeline em três estágios'],
-   ['p','O `fpcert` converte PTX, Triton `.ttir` e LLVM IR (ou PTX extraído direto de `.whl` via `fpcert scan-wheel`) para uma IR SSA tipada (`NumIR`) que preserva flags reais de hardware (`FTZ`, `satfinite`, `PropagateNan`, `e2m1x2`, `e4m3`, `e8m0`). A verificação roda em três estágios:'],
-   ['ul',[
-    '**Estágio A (Interpretação abstrata, `< 5 ms/kernel`):** propaga intervalos estendidos, domínio de 9 bits de valores especiais IEEE (`+/-0`, `+/-inf`, `NaN`, finito), FTZ e guardas de fluxo para descartar kernels limpos rapidamente.',
-    '**Estágio B (Fatiamento de cone + Z3 `QF_FP`/`QF_BV` + MPFR-200):** recorta o cone reverso de cada instrução suspeita, resolve restrições exatas de IEEE-754 e microscaling para sintetizar testemunhas mínimas em hexadecimal (`SAT`) ou provar que o patch corrige o recorte (`UNSAT`). O `verify-ir` também lê declarações `.reg` e logs `ptxas -v` fornecidos pelo usuário para barrar regressões de registradores ou spills.',
-    '**Estágio C (Certificação estrutural em Lean 4):** para cones aritméticos suportados, o `certify-ir` emite um teorema Lean 4 sem Mathlib verificado independentemente pelo `nanoda_bin` (2.230 declarações no exemplo NVFP4, axiomas limitados a `propext` e `Quot.sound`).'
-   ]],
-   ['h','Ablação em 270 unidades reais de IR de produção'],
-   ['p','Em vez de medir apenas em fixtures sintéticos, comparei três iterações sobre o mesmo corpus fixo de **270 unidades reais de IR de GPU** extraídas de kernels de produção: **129 Triton `.ttir`**, **81 CUDA C++ `.ptx`** e **60 `.sm90.ptx` rebaixados do Triton** (zero fixtures sintéticos).'],
-   ['svg','Precisão da iteração 3 (fpcert 0.1.0) e resolução de PTX no Estágio B sobre 270 unidades reais de IR de GPU.',SVG_FPCERT_ABLATION],
-   ['table',
-    ['Métrica','Iteração 1 (base)','Iteração 2 (cone slicing)','Iteração 3 (fpcert 0.1.0)'],
-    [
-     ['PTX resolvidos no Estágio B','0 / 147 (0,0%)','141 / 141 (100%)','141 / 141 (100%)'],
-     ['Timeouts SIGKILL em PTX','64','0','0'],
-     ['OverflowError / Z3Exception','3 / 1','0 / 1','0 / 0'],
-     ['CUDA C++ .ptx genuínos / SAT','0 / 0','6 / 16 (37,5%)','6 / 6 (100,0%)'],
-     ['Triton .ttir genuínos / SAT','0 / 21 (0,0%)','4 / 13 (30,8%)','11 / 16 (68,8%)'],
-     ['Triton .ptx genuínos / SAT','0 / 0','0 / 10 (100% FP)','0 / 6 (100% FP)'],
-     ['Total genuínos / SAT','0 / 21 (0,0%)','10 / 39 (25,6%)','17 / 28 (60,7%)'],
-     ['Taxa geral de falsos positivos','100,0%','74,4%','39,3%'],
-     ['Redescoberta das 5 classes alvo','0 / 5','3 / 5','5 / 5']
-    ]
-   ],
-   ['p','O fatiamento reverso de cone eliminou todos os 64 timeouts `SIGKILL` em PTX. Adicionar um contrato de entrada finita para loads `ld.global.b16`/`b32`/`b64` não tipados que alimentam apenas bitcasts de ponto flutuante zerou os 8 falsos positivos de `NaN` bruto em Triton `.ptx` e elevou a precisão em CUDA C++ `.ptx` para `6 / 6` (`100%`). Dos 11 falsos positivos restantes nas 270 unidades, 10 vêm de invariantes do host ou de kernels anteriores invisíveis no IR isolado, e 1 vem de uma lacuna de abstração em store mascarado multidimensional.'],
-   ['callout','Escopo e limites honestos','O `.ptx` rebaixado do Triton ainda tem `0 / 6` positivos genuínos (`100%` FP) porque o rebaixamento para PTX apaga semântica de máscara e layout visível no `.ttir`; audite kernels Triton sempre no nível `.ttir`. Funções transcendentais (`exp`, `log`, `tanh`, `erf`) e instruções `.approx` usam aproximações por partes/racionais em Z3 e conferência em MPFR-200, então alguns patches transcendentais retornam `UNKNOWN` em vez de `UNSAT`. O Estágio C prova teoremas sobre um modelo estrutural extraído, não uma semântica mecanizada completa da ISA, mantendo frontends, fatiador, Z3 e extrator na TCB. O `verify-ir` lê logs `ptxas -v` fornecidos pelo usuário e não executa o `ptxas` sozinho.'],
-   ['h','Como reproduzir em CPU em 30 segundos'],
-   ['p','O repositório traz cinco exemplos públicos independentes (`TensorRT-LLM`, `vLLM`, `SGLang`, `TransformerEngine` e `oneDNN`) que rodam localmente em CPU com Python >= 3.11 sem precisar de GPU:'],
-   ['code','bash',`git clone https://github.com/birnayt/fpcert.git fpcert
-cd fpcert
-pip install -e ".[smt]"
-fpcert verify-ir \\
-  --orig examples/trtllm_fp4_converter/orig.ptx \\
-  --patched examples/trtllm_fp4_converter/patched.ptx \\
-  --property NO_SILENT_SATURATION_CORRUPTION \\
-  --bound ld_2=1.0,100.0`],
-   ['p','Cada patch enviado em upstream a partir deste trabalho foi validado bit a bit em silício real NVIDIA RTX 5090 (`sm_120`) (e Intel Xeon AVX-512 no `oneDNN #6896`), conferindo paridade em entradas limpas e contagem de registradores no `ptxas -v` para garantir zero regressão de ocupação ou spills.'],
-   ['links',[
-    ['fpcert no GitHub (Apache-2.0)','https://github.com/birnayt/fpcert'],
-    ['NVIDIA/TensorRT-LLM #24462 (aprovado por revisor, aberto)','https://github.com/NVIDIA/TensorRT-LLM/pull/24462'],
-    ['uxlfoundation/oneDNN #6896 (aprovado por revisor, aberto)','https://github.com/uxlfoundation/oneDNN/pull/6896'],
-    ['NVIDIA/TransformerEngine #4180 (aberto)','https://github.com/NVIDIA/TransformerEngine/pull/4180'],
-    ['flashinfer-ai/flashinfer #11234 (aberto)','https://github.com/flashinfer-ai/flashinfer/pull/11234'],
-    ['vllm-project/vllm #76940 (aberto)','https://github.com/vllm-project/vllm/pull/76940'],
-    ['sgl-project/sglang #60334 (aberto)','https://github.com/sgl-project/sglang/pull/60334'],
-    ['sgl-project/sglang #60620 (aberto)','https://github.com/sgl-project/sglang/pull/60620'],
-    ['pytorch/FBGEMM #7088 (aberto)','https://github.com/pytorch/FBGEMM/pull/7088'],
-    ['deepseek-ai/DeepGEMM #593 (aberto)','https://github.com/deepseek-ai/DeepGEMM/pull/593']
-   ]]
+   ["p", "Atribua `−17` a todos os logits selecionados pelo roteador de uma mistura de especialistas do SGLang. Cada especialista deveria receber uma pontuação pequena e positiva. No caminho afetado em Triton, todas as pontuações viram zero. O primeiro sinal visível é um NaN nos pesos de roteamento. A perda de precisão começa três operações antes."],
+   ["p", "O roteador calcula `sqrt(log(1 + exp(x)))`. Para `x = −17`, a exponencial vale cerca de `4,14 × 10⁻⁸`. O ponto médio entre 1 e o próximo número maior em FP32 é `1 + 2⁻²⁴`. A soma fica abaixo desse ponto e arredonda para 1. O logaritmo e a raiz quadrada dão zero. Quando todas as pontuações se anulam, a normalização calcula `0 / 0`."],
+   ["h", "Como reproduzir o problema na CPU"],
+   ["p", "Criei o [fpcert](https://github.com/birnayt/fpcert) para encontrar entradas concretas que eu pudesse usar em testes de regressão de ponto flutuante. Para rodar este exemplo na CPU, basta ter Python 3.11 ou superior e um shell POSIX. Ele dispensa CUDA."],
+   ["code", "bash", "git clone https://github.com/birnayt/fpcert.git\ncd fpcert\npython3 -m venv .venv\n. .venv/bin/activate\npython -m pip install -e \".[smt]\"\nfpcert verify-ir \\\n  --orig examples/sglang_hash_topk/orig.ttir \\\n  --patched examples/sglang_hash_topk/patched.ttir \\\n  --property NO_UNEXPECTED_NAN"],
+   ["p", "Na TTIR original, o Z3 encontra `load_6 = 0xc1880000`, a representação de `−17` em FP32. Quando o modelo executa essa entrada, o resultado é `NaN`. Na TTIR corrigida, a consulta para a mesma propriedade retorna `UNSAT`. A opção `--json` mostra os detalhes do contraexemplo."],
+   ["callout", "O que o exemplo cobre", "A TTIR reduzida divide uma pontuação por ela mesma. A correção trata a cauda negativa separadamente e protege o denominador. O [PR #60334 do SGLang](https://github.com/sgl-project/sglang/pull/60334) usa uma fórmula compensada e soma um épsilon ao denominador. Um [revisor](https://github.com/sgl-project/sglang/pull/60334#pullrequestreview-6457076991) reproduziu a falha no kernel original e testou a correção em oito GPUs H20 com entradas sintéticas."],
+   ["h", "Por que a instrução importa"],
+   ["p", "No [exemplo do vLLM](https://github.com/birnayt/fpcert/tree/main/examples/vllm_silu_mul_quant), duas entradas positivas em FP16, `427,5` e `252`, têm produto `107730`. Ao converter esse produto para FP16, obtemos infinito. A divisão seguinte gera NaN, que `maxnum` transforma em `−448`. Os limites de entrada usam os mesmos identificadores nas duas versões. O exemplo escalar isola a troca de sinal. Os [testes na GPU](https://github.com/vllm-project/vllm/pull/76940) mostram outro efeito, em que 127 valores vizinhos finitos viram NaN na dequantização."],
+   ["p", "No [PR #24462 do TensorRT-LLM](https://github.com/NVIDIA/TensorRT-LLM/pull/24462), a Blackwell codifica dois NaNs em E2M1 como `0x77`. O valor canônico para um bloco zerado é `0x00`. Os dois padrões de bits resultam em zero na dequantização porque a escala é zero. A diferença aparece quando o consumidor lê os bytes diretamente."],
+   ["p", "O PR testa `vecMax != 0`. O PTX reduzido testa `SFValue != 0` depois da conversão para E4M3. Considere um zero ao lado de `2⁻¹⁰` com escala global 1. O máximo é positivo, mas a escala arredonda para zero. O exemplo verifica a condição mais forte nesse modelo. Ainda é preciso confirmar se esse caso misto chega ao kernel em produção."],
+   ["h", "Quanto da correção consegui verificar?"],
+   ["p", "O fpcert converte PTX, Triton MLIR e LLVM IR em um grafo comum. O estágio A acompanha intervalos, nove classes de valores IEEE e o tratamento de subnormais. O estágio B rastreia as dependências de uma operação e pede ao Z3 uma entrada que viole a propriedade, usando restrições de ponto flutuante e vetores de bits. Uso MPFR em casos específicos, como cancelamento numérico. Operações aproximadas e laços podem limitar a análise. `UNKNOWN` indica um resultado inconclusivo."],
+   ["p", "`PATCH_VERIFIED_FIX` vale para a propriedade e as hipóteses selecionadas. A API Python permite solicitar uma comparação separada de equivalência no domínio sem falhas. Para alguns padrões, o fpcert também gera teoremas em Lean 4 sobre um modelo aritmético extraído. O `nanoda_bin` pode checar esses teoremas de forma independente. Ainda dependemos da tradução da IR, da extração das condições e do Z3. A CI padrão compila as bibliotecas Lean e pode pular as verificações externas."],
+   ["h", "O que dizem os 28 alertas"],
+   ["p", "Comparei três versões em desenvolvimento com 270 unidades compiladas de IR de GPU. Os 60 arquivos PTX do Triton vieram de um subconjunto das 129 unidades TTIR. As outras 81 unidades são PTX de CUDA C++. Várias configurações mudaram juntas, inclusive as hipóteses padrão sobre as entradas."],
+   ["svg", "Achados confirmados / alertas SAT. Cada segmento conta alertas. A TTIR do Triton preservou informações úteis de máscaras e layout.",fpcertChart('pt')],
+   ["table", ["Métrica", "Inicial", "Iteração 2", "v0.1.0"], [["Alvos PTX resolvidos", "0 / 147", "141 / 147", "141 / 147"], ["Alvos excluídos", "0", "6", "6"], ["Timeouts com SIGKILL", "64", "0", "0"], ["Confirmados / SAT", "0 / 21", "10 / 39", "17 / 28"], ["Alertas falsos / SAT", "21 / 21", "29 / 39", "11 / 28"]]],
+   ["p", "O estágio B resolveu 95,9% dos alvos PTX originais. Seis foram excluídos por operações sem suporte. Classifiquei 11 de 28 alertas SAT como falsos (39,3%). Dez dependiam de hipóteses do chamador ou de outros kernels, e um envolvia uma escrita com máscara. Os [resultados agregados](https://github.com/birnayt/fpcert/blob/8e1fddc/benchmarks/production_ablation.md) não permitem estimar a sensibilidade nem a taxa de falsos positivos. O corpus completo e os rótulos por alerta não estão disponíveis."],
+   ["p", "Para investigar um kernel Triton, eu começaria pela TTIR, registraria as hipóteses sobre as entradas e testaria o contraexemplo no kernel real. Os relatos a seguir detalham os testes em hardware, as contagens de registradores e os tempos disponíveis para cada caso."],
+   ["links", [["fpcert no GitHub", "https://github.com/birnayt/fpcert"], ["NVIDIA/TensorRT-LLM #24462", "https://github.com/NVIDIA/TensorRT-LLM/pull/24462"], ["uxlfoundation/oneDNN #6896", "https://github.com/uxlfoundation/oneDNN/pull/6896"], ["NVIDIA/TransformerEngine #4180", "https://github.com/NVIDIA/TransformerEngine/pull/4180"], ["flashinfer-ai/flashinfer #11234", "https://github.com/flashinfer-ai/flashinfer/pull/11234"], ["vllm-project/vllm #76940", "https://github.com/vllm-project/vllm/pull/76940"], ["sgl-project/sglang #60334", "https://github.com/sgl-project/sglang/pull/60334"], ["sgl-project/sglang #60620", "https://github.com/sgl-project/sglang/pull/60620"], ["pytorch/FBGEMM #7088", "https://github.com/pytorch/FBGEMM/pull/7088"], ["deepseek-ai/DeepGEMM #593", "https://github.com/deepseek-ai/DeepGEMM/pull/593"]]]
   ]
  }
 },
@@ -697,7 +616,7 @@ async function loadContribs(){
 }
 function truncate(s,n){const clean=String(s||'').replace(/\s+/g,' ').trim();return clean.length<=n?clean:clean.slice(0,n-1).trimEnd()+'…'}
 function projects(l,contribs=FALLBACK_CONTRIBS){const t=CFG[l],items=[
- ['fpcert','software',LINKS.fpcert,l==='en'?'Apache-2.0 static and symbolic floating-point verifier for compiled PTX, Triton MLIR, and LLVM IR with Lean 4 structural certification.':'Verificador estático e simbólico de ponto flutuante (Apache-2.0) para PTX, Triton MLIR e LLVM IR compilados com certificação estrutural em Lean 4.',null,langPath(l,'posts/fpcert-gpu-ir-verifier/')],
+ ['fpcert','software',LINKS.fpcert,l==='en'?'Find floating-point counterexamples and compare fixes in PTX, Triton MLIR and LLVM IR on CPU.':'Encontre contraexemplos de ponto flutuante e compare correções em PTX, Triton MLIR e LLVM IR na CPU.',null,langPath(l,'posts/fpcert-gpu-ir-verifier/')],
  ['Pipa Desk','software',LINKS.pipa,l==='en'?'Native remote access to a Mac from iPhone and iPad.':'Acesso remoto nativo a um Mac pelo iPhone e iPad.'],
  ...RESEARCH_RECORDS.map(r=>[r.name,'research',researchDoi(r),r[l],researchRepo(r)])
  ];const prRows=CURATED_PRS.map(pr=>[pr.short_repo||pr.repo.split('/')[1]||pr.repo,external(pr.url,'#'+pr.number+' · '+truncate(pr.title,72))]);prRows.push(['GitHub',external(LINKS.contributions,l==='en'?'See all merged contributions':'Ver todas as contribuições incorporadas')]);return layout(l,'projects/',t.projects,t.projectsIntro,hero(l,t.projects,t.projectsIntro,'Selected work')+items.map(([name,type,url,desc,repo,note])=>'<section class="post-row"><div class="sidebar"><span class="project-type">'+esc(type==='research'?t.research:type)+'</span></div><div><h2 class="project-title">'+external(url,name)+'</h2><p class="summary">'+esc(desc)+'</p>'+(repo?'<p class="project-links">'+external(url,l==='en'?'Research archive (DOI)':'Arquivo de pesquisa (DOI)')+' · '+external(repo,l==='en'?'Code on GitHub':'Código no GitHub')+'</p>':(note?'<p class="project-links">'+external(url,l==='en'?'Code on GitHub':'Código no GitHub')+' · <a href="'+note+'">'+(l==='en'?'Engineering write-up':'Nota técnica')+'</a></p>':''))+'</div></section>').join('')+section(t.openSource,'<p class="support-note">'+(l==='en'?'Selected merged fixes in numerical reliability and scientific computing.':'Correções incorporadas selecionadas de confiabilidade numérica e computação científica.')+'</p><div class="counts"><strong>'+esc(contribs.merged_pr_count)+'</strong><small>'+(l==='en'?'merged public pull requests':'pull requests públicos incorporados')+'<br>'+esc(contribs.updated_at)+' · '+esc(contribs.repo_count)+' '+(l==='en'?'external repositories':'repositórios externos')+'</small></div>'+dl(prRows))+section(l==='en'?'Open for review':'Em revisão','<p class="support-note">'+(l==='en'?'These numerical fixes were open pull requests as of 2026-12-23. They are proposals, not merged changes.':'Essas correções numéricas estavam abertas como pull requests em 2026-12-23. São propostas, não mudanças incorporadas.')+'</p>'+dl(OPEN_NUMERICAL_PRS.map(pr=>[pr.repo,external(pr.url,'#'+pr.number+' · '+pr.title)]))))}

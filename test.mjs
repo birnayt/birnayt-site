@@ -84,9 +84,13 @@ for(const lang of ['en','pt']){
  const post=await request(path);assert.equal(post.status,200,path);
  const html=await post.text();
  assert.match(html,/github\.com\/birnayt\/fpcert/);
- assert.match(html,/141 \/ 141/);
+ assert.match(html,/141 \/ 147/);
+ assert.match(html,/11 \/ 28/);
+ assert.match(html,/0xc1880000/);
+ assert.match(html,/pullrequestreview-6457076991/);
+ assert.doesNotMatch(html,/<title>[^<]*(?:Lean|nanoda)|141\s*\/\s*141/i);
  assert.match(html,/nanoda_bin/);
- assert.match(html,/--orig examples\/trtllm_fp4_converter\/orig\.ptx/);
+ assert.match(html,/--orig examples\/sglang_hash_topk\/orig\.ttir/);
  assert.match(html,/class="figure-svg"/);
  assert.match(html,/class="data-table"/);
  assert.match(html,/class="code-block"/);
