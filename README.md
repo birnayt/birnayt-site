@@ -9,3 +9,13 @@ A bilingual, dependency-free personal research and engineering blog.
 - Payment links should be added only after the actual accounts and public pages are confirmed.
 
 Local route checks: `node test.mjs`. No dependencies or secret material.
+
+## Editing and deployment
+
+1. Edit the bilingual `POSTS` record in `worker.mjs`, or the profile/link sections.
+2. Run `node test.mjs` and review the rendered site.
+3. Set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` in your local shell, using a token scoped to Workers Scripts: Edit. Never commit the token.
+4. Run `node deploy.mjs` to update the dedicated Worker. This does not change DNS, routes or email forwarding.
+5. Verify the live page and feed at https://birnayt.com/en/ and https://birnayt.com/en/feed.xml.
+
+The canonical domain has a Cloudflare-managed TLS certificate. Existing mail DNS records are independent of this deployment. The site has no tracking scripts, databases, or third-party fonts.
