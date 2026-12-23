@@ -110,10 +110,54 @@ const MC38_RELEASE_RAW='https://raw.githubusercontent.com/birnayt/mc38-scrna-io-
 const RESEARCH_RECORDS=[
  {label:'LOCO',name:'IO single-cell LOCO benchmark',doi:'10.5281/zenodo.25548308',repo:'io-sc-loco-benchmark',en:'Donor-level immunotherapy response benchmark across 1.5M harmonized single cells, with public code and data archive.',pt:'Benchmark de resposta à imunoterapia no nível do doador com 1,5 milhão de células harmonizadas, código e arquivo público.'},
  {label:'MC38',name:'MC38 single-cell reproducibility audit',doi:'10.5281/zenodo.25575724',repo:'mc38-scrna-io-audit',en:'Observational lineage and microenvironment audit across 24 GEO studies and 410,616 QC cells, including frozen holdout tests. Research archive, not peer reviewed.',pt:'Auditoria observacional de linhagens e microambiente tumoral em 24 estudos GEO e 410.616 células após controle de qualidade, incluindo testes congelados em dados inéditos. Arquivo de pesquisa sem revisão por pares.'},
- {label:'ERFAD',name:'ERFAD structural audit',doi:'10.5281/zenodo.25575661',repo:'erfad-structural-audit',en:'Structural, evolutionary and secretome audit of ERFAD and ERp90 as a candidate tryptophan 6-brominase. Hypothesis-generating research, not biochemical validation or peer reviewed.',pt:'Auditoria estrutural, evolutiva e de secretoma de ERFAD e ERp90 como candidata a triptofano 6-brominase. Pesquisa geradora de hipóteses, sem validação bioquímica ou revisão por pares.'}
+ {label:'ERFAD',name:'ERFAD structural audit',doi:'10.5281/zenodo.25575661',repo:'erfad-structural-audit',en:'Structural, evolutionary and secretome audit of ERFAD and ERp90 as a candidate tryptophan 6-brominase. Hypothesis-generating research, not biochemical validation or peer reviewed.',pt:'Auditoria estrutural, evolutiva e de secretoma de ERFAD e ERp90 como candidata a triptofano 6-brominase. Pesquisa geradora de hipóteses, sem validação bioquímica ou revisão por pares.'},
+ {label:'sc-audit',name:'sc-audit 40-cohort clinical scRNA-seq audit',doi:'10.5281/zenodo.25582310',repo:'sc-audit',en:'Open MIT Python CLI and empirical integrity, biological consistency, and AUROC leakage audit across 40 clinical scRNA-seq cohorts (2.5M cells, 20 CELLxGENE vs 20 GEO). Research archive, not peer reviewed.',pt:'CLI Python aberta (MIT) e auditoria empírica de integridade, consistência biológica e vazamento de AUROC em 40 coortes clínicas de scRNA-seq (2,5 milhões de células, 20 CELLxGENE vs 20 GEO). Arquivo de pesquisa sem revisão por pares.'},
+ {label:'RNase L',name:'RNase L x HLA-I proteogenomic audit',doi:'10.5281/zenodo.25582314',repo:'rnasel-hlai-audit',en:'Two-stage RNA and HLA-I immunopeptidomics audit of RNase L chimeric junctions across Illumina, Nanopore Direct RNA, and four human MS cohorts (0 validated hits, < 0.044% pooled upper bound). Research archive, not peer reviewed.',pt:'Auditoria em duas etapas (RNA e imunopeptidômica HLA-I) de junções quiméricas de RNase L em Illumina, Nanopore Direct RNA e quatro coortes humanas de MS (0 hits validados, limite superior combinado < 0,044%). Arquivo de pesquisa sem revisão por pares.'}
 ];
 const researchDoi=r=>'https://doi.org/'+r.doi;
 const researchRepo=r=>'https://github.com/birnayt/'+r.repo;
+
+function scAuditChart(lang){
+ const en=lang==='en';
+ const label=en?'Failure and leakage prevalence across 40 public clinical single-cell cohorts':'Prevalência de falhas e vazamento em 40 coortes clínicas públicas de single-cell';
+ const rows=en?[
+  ['Cell split leakage (17/17)',100,'var(--blue)'],
+  ['Non-integer .X (24/40)',60,'var(--shade)'],
+  ['Struct/bio fail (17/40)',42.5,'var(--shade)'],
+  ['Donor sex flip (7/22)',31.8,'var(--blue)'],
+  ['GEO zero raw counts (6/20)',30.0,'var(--shade)']
+ ]:[
+  ['Vazamento por célula (17/17)',100,'var(--blue)'],
+  ['.X não inteiro (24/40)',60,'var(--shade)'],
+  ['Falha estr./bio (17/40)',42.5,'var(--shade)'],
+  ['Inversão de sexo (7/22)',31.8,'var(--blue)'],
+  ['GEO sem counts (6/20)',30.0,'var(--shade)']
+ ];
+ return `<svg viewBox="0 0 640 248" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${label}" style="font:12px var(--mono);fill:var(--ink)">
+ ${rows.map(([name,pct,fill],i)=>`<g transform="translate(0 ${18+i*44})"><text x="8" y="20">${name}</text><rect x="242" y="4" width="${(pct*3.1).toFixed(1)}" height="24" rx="2" fill="${fill}"/><text x="${(252+pct*3.1).toFixed(1)}" y="20" fill="${fill==='var(--blue)'?'var(--blue)':'var(--ink)'}">${pct.toFixed(1)}%</text></g>`).join('')}
+ </svg>`;
+}
+
+function rnaselChart(lang){
+ const en=lang==='en';
+ const label=en?'RNA-level enrichment vs zero validated HLA-I chimeric peptides across four human cohorts':'Enriquecimento no nível de RNA vs zero peptídeos quiméricos HLA-I validados em quatro coortes humanas';
+ const rows=en?[
+  ['PXD045265 ECN90 (3,062 RNL peps)',0.098,'< 0.098%'],
+  ['PXD009935 A549 (2,403 RNL peps)',0.125,'< 0.125%'],
+  ['PXD041578 Calu-3 (1,082 RNL peps)',0.277,'< 0.277%'],
+  ['PXD036559 A375 (333 RNL peps)',0.900,'< 0.900%'],
+  ['Pooled 4 cohorts (6,880 RNL peps)',0.044,'< 0.044%']
+ ]:[
+  ['PXD045265 ECN90 (3.062 peps RNL)',0.098,'< 0,098%'],
+  ['PXD009935 A549 (2.403 peps RNL)',0.125,'< 0,125%'],
+  ['PXD041578 Calu-3 (1.082 peps RNL)',0.277,'< 0,277%'],
+  ['PXD036559 A375 (333 peps RNL)',0.900,'< 0,900%'],
+  ['Combinado 4 coortes (6.880 peps)',0.044,'< 0,044%']
+ ];
+ return `<svg viewBox="0 0 640 248" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${label}" style="font:11.5px var(--mono);fill:var(--ink)">
+ ${rows.map(([name,val,txt],i)=>{const w=Math.max(6,val*280);const isPool=i===4;return `<g transform="translate(0 ${18+i*44})"><text x="8" y="20">${name}</text><rect x="272" y="4" width="${w.toFixed(1)}" height="24" rx="2" fill="${isPool?'var(--blue)':'var(--shade)'}"/><text x="${(282+w).toFixed(1)}" y="20" fill="${isPool?'var(--blue)':'var(--ink)'}">${txt}</text></g>`;}).join('')}
+ </svg>`;
+}
 
 function fpcertChart(lang){
  const en=lang==='en';
@@ -128,6 +172,140 @@ function fpcertChart(lang){
 }
 
 const POSTS = [
+{
+ slug:'sc-audit-40-cohorts', date:'2026-12-23', category:'research', tags:['bioinformatics','single-cell','reproducibility','data-integrity','open-source'],
+ en:{
+  title:'What broke when I audited 40 public clinical single-cell cohorts (2.5M cells)',
+  summary:'An open MIT Python CLI and empirical audit of 20 curated CELLxGENE Discover and 20 NCBI GEO cohorts find 42.5% structural or biological failures, donor sex inversions in primary archives, and 100% cell-level AUROC split leakage.',
+  body:[
+   ['p','Large single-cell foundation models and clinical biomarker benchmarks ingest hundreds of public matrices from CELLxGENE Discover and NCBI GEO. Schema validators confirm that files open and ontology fields are well formed, yet ingestion pipelines rarely test whether `.X` holds raw integer counts, whether biological sex matches `XIST` and chrY expression, whether two studies share the same donors, or how severely cell-level cross-validation inflates clinical AUROC through donor memorization.'],
+   ['p','To measure how common these failure modes are outside a single disease area, I built [sc-audit](https://github.com/birnayt/sc-audit) (v0.1.0, MIT license), a lightweight Python CLI that runs on local CPU without a GPU, and audited a balanced panel of **40 public human clinical scRNA-seq cohorts** (`2,506,508` total cells, `1,208,727` scanned across oncology, autoimmunity, neurology, and infectious disease; `20` curated CELLxGENE Discover and `20` author-deposited NCBI GEO cohorts, including `3` tagged calibration controls from the IO LOCO benchmark).'],
+   ['h','Curated portals and raw deposits fail at similar rates'],
+   ['p','Excluding split-leakage checks, **17/40 (42.5%)** cohorts failed at least one structural or biological integrity check (`15/37 = 40.5%` on newly screened cohorts): **8/20 (40.0%)** in curated CELLxGENE versus **9/20 (45.0%)** in author-deposited GEO (Fisher `p = 1.000`). When AUROC split leakage is included, **27/40 (67.5%)** fail at least one pillar and **0/40** pass with zero warnings.'],
+   ['p','Non-integer `.X` matrices are the norm (**24/40 = 60.0%**). While `20/20` CELLxGENE objects preserved raw integer counts in `.raw.X` or `.X`, **6/20 (30.0%)** GEO cohorts (`5/17 = 29.4%` unseen GEO) had zero raw integer counts in `.X`, `.raw.X`, or `.layers` (`p = 0.020`), including `2/20` storing negative z-scored matrices (`GSE314072` and `GSE188429`). Literal Excel date-mangled gene names (`1-Mar`, `Sep-01`) were **0/40** (honest null), although `14/20` GEO cohorts still carried pre-2020 Excel-prone HGNC symbols (`MARCH1`/`SEPT1`/`DEC1`, versus `0/20` CELLxGENE, `p = 3.3e-6`).'],
+   ['svg','Prevalence of structural, biological, and split-leakage failures across the 40 audited clinical cohorts.',scAuditChart('en')],
+   ['h','Donor sex flips verified in primary archives'],
+   ['p','Metadata completeness diverged sharply: **17/20 (85.0%)** GEO cohorts omitted declared `sex` (`p = 4.1e-7`) and **6/20 (30.0%)** omitted donor IDs (`p = 0.020`). Across the `22` cohorts where biological sex could be audited against `XIST` and a 7-gene chrY panel (`657` donors), **7/22 (31.8%)** had sharp donor-level sex inversions (`9` donors total: `6/19 = 31.6%` CELLxGENE and `1/3 = 33.3%` GEO).'],
+   ['p','Checking the primary submission tables directly confirmed that these errors originated upstream rather than during portal curation: in Pelka et al. 2021 (*Cell*, `GSE178341`), donor `C109` (`4,244` cells) is explicitly labeled `Sex = F` in the primary GEO metatable while expressing `XIST = 0.0%` and `chrY = 86.0%`; in Ganier et al. 2024 (*PNAS*, `E-MTAB-13085`), `bcc_ear2` is explicitly labeled `sex = male` in the primary ArrayExpress SDRF while expressing `XIST = 83.9%` and `chrY = 0.0%`. Another **8/40 (20.0%)** cohorts triggered `BOTH_HIGH` pooling flags (validated by `10/10` libraries literally named `XAUT1-POOL-SCG1..10` in `GSE250487`).'],
+   ['h','Cross-cohort overlap and universal cell-level split leakage'],
+   ['p','Compact `.npz` fingerprinting (`sc-audit compare`) screened all **780** cohort pairs and flagged **1** real cross-DOI donor overlap with **0** false positives: `12` exact shared donor IDs (including `nCoV 3_4`) between `CXG_INF_COVID_BCELL2021` (`10.1016/j.isci.2021.103115`) and `CXG_INF_COVID_FLU2020` (`10.1126/sciimmunol.abd1554`).'],
+   ['p','Finally, across all **17/17 (100%)** cohorts with binary donor-level clinical endpoints, an in-fold 500-HVG L2 logistic probe showed that naive cell-level stratified cross-validation inflated AUROC from a median donor-grouped score of **0.7974** to **0.9439** (median inflation **+0.1705**, range `+0.0146` to `+0.2617`, paired Wilcoxon `p = 7.63e-6`). Even when donor labels were randomly permuted (`5x`), cell-level CV still achieved a median AUROC of **0.8776** (range `0.6705` to `0.9579`, `p = 7.63e-6`), measuring donor memorization rather than disease signal.'],
+   ['table',['Audit pillar','Observed rate','Key detail'],[
+    ['Structural or biological fail','17/40 (42.5%)','8/20 CELLxGENE vs 9/20 GEO (p = 1.000)'],
+    ['Non-integer .X matrix','24/40 (60.0%)','6/20 GEO have zero raw integer counts anywhere (p = 0.020)'],
+    ['Donor biological sex flip','7/22 (31.8%)','9 donors; Pelka 2021 (Cell) and Ganier 2024 (PNAS) confirmed in primary tables'],
+    ['Cross-cohort donor overlap','1/780 pairs','12 shared donor IDs across two COVID DOIs; 0 false positives'],
+    ['Cell-level AUROC split leakage','17/17 (100%)','Median +0.1705 real inflation; 0.8776 median on permuted donor labels']
+   ]],
+   ['code','bash',`pip install git+https://github.com/birnayt/sc-audit.git
+sc-audit inspect cohort.h5ad --donor-col donor_id --sex-col sex --leakage --output-json audit.json
+sc-audit compare data/fingerprints --output-json overlap.json`],
+   ['callout','Scope and archival notes','Large matrices were subsampled to at most 40,000 cells per cohort to keep scanning memory-safe on local CPU. This is a reproducible computational audit, not a peer-reviewed journal publication. The manuscript was submitted to Preprints.org as Preprints-252595 (pending editorial screening). AI tools assisted software engineering and text editing; all scripts, 40 JSON audits, fingerprints, figures, and SHA-256 checksums are archived publicly.'],
+   ['links',[
+    ['Versioned research archive and manuscript (Zenodo DOI)','https://doi.org/10.5281/zenodo.25582310'],
+    ['sc-audit CLI and 40-cohort audit on GitHub (v0.1.0)','https://github.com/birnayt/sc-audit'],
+    ['Release v0.1.0 with MANUSCRIPT.pdf and SHA256SUMS','https://github.com/birnayt/sc-audit/releases/tag/v0.1.0']
+   ]]
+  ]
+ },
+ pt:{
+  title:'O que quebrou quando auditei 40 coortes clínicas públicas de single-cell (2,5 milhões de células)',
+  summary:'Uma CLI aberta em Python (MIT) e a auditoria empírica de 20 coortes curadas do CELLxGENE Discover e 20 do NCBI GEO mostram 42,5% de falhas estruturais ou biológicas, inversões de sexo nos metadados primários e 100% de vazamento de AUROC por célula.',
+  body:[
+   ['p','Modelos fundacionais de single-cell e benchmarks clínicos de biomarcadores ingerem centenas de matrizes públicas do CELLxGENE Discover e do NCBI GEO. Validadores de esquema garantem que o arquivo abre e usa termos de ontologia válidos, mas raramente verificam se `.X` contém contagens inteiras brutas, se o sexo biológico bate com `XIST` e chrY, se dois estudos repetem os mesmos doadores ou quanto a validação cruzada no nível da célula infla o AUROC por memorização de doador.'],
+   ['p','Para medir a frequência dessas falhas fora de uma única doença, construí o [sc-audit](https://github.com/birnayt/sc-audit) (v0.1.0, licença MIT), uma CLI leve em Python que roda em CPU local sem GPU, e auditei um painel balanceado de **40 coortes clínicas humanas públicas de scRNA-seq** (`2.506.508` células no total, `1.208.727` escaneadas em oncologia, autoimunidade, neurologia e doenças infecciosas; `20` do CELLxGENE Discover e `20` depositadas por autores no NCBI GEO, incluindo `3` controles de calibração marcados do benchmark IO LOCO).'],
+   ['h','Portais curados e depósitos brutos falham em taxas parecidas'],
+   ['p','Excluindo os testes de vazamento de split, **17/40 (42,5%)** das coortes falharam em pelo menos uma checagem estrutural ou biológica (`15/37 = 40,5%` nas coortes inéditas): **8/20 (40,0%)** no CELLxGENE curado contra **9/20 (45,0%)** no GEO (Fisher `p = 1,000`). Incluindo o vazamento de AUROC, **27/40 (67,5%)** falham em pelo menos um pilar e **0/40** passam sem avisos.'],
+   ['p','Matrizes `.X` não inteiras são a regra (**24/40 = 60,0%**). Enquanto `20/20` objetos do CELLxGENE preservaram contagens brutas em `.raw.X` ou `.X`, **6/20 (30,0%)** das coortes do GEO (`5/17 = 29,4%` inéditas) não tinham nenhuma contagem inteira bruta em `.X`, `.raw.X` ou `.layers` (`p = 0,020`), incluindo `2/20` com matrizes z-scored negativas (`GSE314072` e `GSE188429`). Corrupção literal de genes por data do Excel (`1-Mar`, `Sep-01`) ficou em **0/40** (nulo honesto), embora `14/20` coortes do GEO ainda mantenham símbolos HGNC pré-2020 propensos ao Excel (`MARCH1`/`SEPT1`/`DEC1`, contra `0/20` no CELLxGENE, `p = 3,3e-6`).'],
+   ['svg','Prevalência de falhas estruturais, biológicas e de vazamento nas 40 coortes clínicas auditadas.',scAuditChart('pt')],
+   ['h','Inversões de sexo confirmadas direto nos arquivos primários'],
+   ['p','A completude de metadados divergiu fortemente: **17/20 (85,0%)** das coortes do GEO omitiram a coluna `sex` (`p = 4,1e-7`) e **6/20 (30,0%)** omitiram identificador de doador (`p = 0,020`). Entre as `22` coortes em que foi possível testar o sexo biológico via `XIST` e painel de 7 genes do chrY (`657` doadores), **7/22 (31,8%)** apresentaram inversões nítidas por doador (`9` doadores no total: `6/19 = 31,6%` no CELLxGENE e `1/3 = 33,3%` no GEO).'],
+   ['p','A verificação direta nas tabelas de submissão originais confirmou erros upstream antes da curadoria do portal: em Pelka et al. 2021 (*Cell*, `GSE178341`), o doador `C109` (`4.244` células) está explicitamente marcado como `Sex = F` na tabela primária do GEO, mas expressa `XIST = 0,0%` e `chrY = 86,0%`; em Ganier et al. 2024 (*PNAS*, `E-MTAB-13085`), `bcc_ear2` está marcado como `sex = male` no SDRF do ArrayExpress, mas expressa `XIST = 83,9%` e `chrY = 0,0%`. Outras **8/40 (20,0%)** coortes acionaram alerta `BOTH_HIGH` de pooling de doadores (validado por `10/10` bibliotecas literalmente nomeadas `XAUT1-POOL-SCG1..10` em `GSE250487`).'],
+   ['h','Sobreposição entre coortes e vazamento universal por célula'],
+   ['p','A comparação por impressões digitais `.npz` (`sc-audit compare`) varreu todos os **780** pares de coortes e detectou **1** sobreposição real entre DOIs distintos com **0** falsos positivos: `12` IDs exatos de doadores compartilhados (incluindo `nCoV 3_4`) entre `CXG_INF_COVID_BCELL2021` (`10.1016/j.isci.2021.103115`) e `CXG_INF_COVID_FLU2020` (`10.1126/sciimmunol.abd1554`).'],
+   ['p','Por fim, em **17/17 (100%)** das coortes com desfecho clínico binário por doador, uma sonda logística L2 com 500 HVGs dentro de cada fold mostrou que a validação cruzada estratificada por célula inflou o AUROC de uma mediana por doador de **0,7974** para **0,9439** (inflação mediana **+0,1705**, faixa de `+0,0146` a `+0,2617`, Wilcoxon pareado `p = 7,63e-6`). Mesmo com rótulos de doador permutados aleatoriamente (`5x`), o split por célula manteve AUROC mediano de **0,8776** (faixa `0,6705` a `0,9579`, `p = 7,63e-6`), medindo memorização de doador em vez de sinal clínico.'],
+   ['table',['Pilar da auditoria','Taxa observada','Detalhe principal'],[
+    ['Falha estrutural ou biológica','17/40 (42,5%)','8/20 CELLxGENE vs 9/20 GEO (p = 1,000)'],
+    ['Matriz .X não inteira','24/40 (60,0%)','6/20 GEO sem nenhuma contagem inteira bruta (p = 0,020)'],
+    ['Inversão biológica de sexo','7/22 (31,8%)','9 doadores; Pelka 2021 (Cell) e Ganier 2024 (PNAS) confirmados na origem'],
+    ['Sobreposição entre coortes','1/780 pares','12 doadores compartilhados entre dois DOIs de COVID; 0 falsos positivos'],
+    ['Vazamento de AUROC por célula','17/17 (100%)','Inflação real mediana +0,1705; mediana 0,8776 sob permutação nula']
+   ]],
+   ['code','bash',`pip install git+https://github.com/birnayt/sc-audit.git
+sc-audit inspect cohort.h5ad --donor-col donor_id --sex-col sex --leakage --output-json audit.json
+sc-audit compare data/fingerprints --output-json overlap.json`],
+   ['callout','Escopo e arquivamento','Matrizes grandes foram subamostradas para no máximo 40.000 células por coorte para manter execução segura em CPU local. Esta é uma auditoria computacional reproduzível, não um artigo revisado por pares. O manuscrito foi submetido à Preprints.org como Preprints-252595 (em triagem editorial). Ferramentas de IA auxiliaram a engenharia de software e a redação; todos os scripts, 40 auditorias JSON, fingerprints, figuras e checksums SHA-256 estão arquivados publicamente.'],
+   ['links',[
+    ['Arquivo de pesquisa versionado e manuscrito (DOI Zenodo)','https://doi.org/10.5281/zenodo.25582310'],
+    ['CLI sc-audit e auditoria de 40 coortes no GitHub (v0.1.0)','https://github.com/birnayt/sc-audit'],
+    ['Release v0.1.0 com MANUSCRIPT.pdf e SHA256SUMS','https://github.com/birnayt/sc-audit/releases/tag/v0.1.0']
+   ]]
+  ]
+ }
+},
+{
+ slug:'rnasel-hlai-proteogenomics-audit', date:'2026-12-23', category:'research', tags:['bioinformatics','proteogenomics','reproducibility','mass-spectrometry','statistics'],
+ en:{
+  title:'When the RNA signal replicates 170x, but HLA-I mass spectrometry finds zero: six proteogenomic traps',
+  summary:'An independent two-stage audit of RNase L chimeric mRNA junctions replicates the RNA deletion signal across Illumina and Nanopore Direct RNA, finds zero validated HLA-I peptides across four human cohorts (< 0.044% upper bound), and resolves six high-scoring MS2 traps.',
+  body:[
+   ['p','When viral double-stranded RNA activates 2-5A synthetase, RNase L cleaves single-stranded mRNAs at `UN^N` (`UU`/`UA`) dinucleotides, and internal coding-sequence cleavage products can be religated into chimeric deletion junctions. Claude Conjecture #26 asks whether those RNase L-dependent chimeric mRNAs are translated and presented on human HLA class I (HLA-I) molecules.'],
+   ['p','To evaluate the hypothesis independently without relying on pre-built candidate lists, I ran a two-stage audit: first re-deriving internal CDS deletions from raw public A549 Illumina (`PRJNA510831`) and reverse-transcription-free Nanopore Direct RNA (`PRJNA1269731`) reads, and second screening `4,653` unique RNase L-dependent junction windows across four paired human HLA-I immunopeptidomics cohorts (`PXD041578`, `PXD036559`, `PXD045265`, and `PXD009935`) with sharded canonical Swiss-Prot competition, `I/L`-normalized isoform and altORF exclusion, and class-specific FDR control.'],
+   ['h','Stage 1: the RNA mechanism replicates across labs and technologies'],
+   ['p','After filtering within `+/-5 nt` of all-isoform MANE/GENCODE v44 exon boundaries (`mh <= 1`), canonical `BOTH_UU_UA` CDS deletions in Burke et al. 2019 (`PRJNA510831`) were enriched **170.00x** in WT + poly(I:C) versus *RNASEL* KO + poly(I:C) and **29.82x** versus WT untreated, while non-RNase L controls remained flat (`1.15x`). In Karasik et al. 2026 (`PRJNA1269731`, Nanopore Direct RNA with no reverse transcription), unique `BOTH_UU_UA` deletions were enriched **5.92x** in WT + 2-5A versus mock (`0.92x` in non-RNase L controls).'],
+   ['p','Comparing exact coordinates across both laboratories yielded **38** shared junctions in WT + 2-5A (**37** exclusive to 2-5A, including `FTL`, `RPL27A`, `RPLP1`, `RPL10`, `RPLP0`, `SNF8`, and `UQCRFS1`) versus **1** in mock. Across the `34/37` translatable core overlap junctions, IEDB NetMHCpan-EL predicted `20.6%` to `38.2%` strong HLA-I binders (`<= 0.5%` rank) on the alleles of the four tested cell lines.'],
+   ['h','Stage 2: zero validated chimeric HLA-I peptides across four human cohorts'],
+   ['p','Searching the `4,653` RNase L junction windows alongside the full `20,414`-entry canonical human Swiss-Prot proteome, negative-control junctions, viral proteomes, and cRAP with Sage `0.14.6` recovered **16,036 canonical 1% FDR HLA-I peptides** (**6,880** from RNase L parent genes) and verified in-spectrum `OAS1/2/3/OASL`, ISG, and viral epitopes in every cohort. Yet **0** RNase L-derived chimeric peptides passed class-specific FDR `<= 1%` or `<= 5%` in any cohort, placing a pooled 95% Poisson upper bound of **< 0.044%** on detectable chimeric-to-canonical presentation from parent genes (`0.098%` to `0.900%` per cohort).'],
+   ['svg','95% Poisson upper bounds on detectable chimeric-to-canonical HLA-I peptide ratio across four human cohorts (0 validated hits).',rnaselChart('en')],
+   ['h','Six high-scoring traps that would have created false discoveries'],
+   ['p','Without canonical competition, altORF filtering, and exhaustive de novo MS2 auditing, six high-scoring candidates looked superficially compelling: canonical `RPL27` (`DVFRDPALKR`, hyperscore `65.66`), linear downstream altORFs (`LCHQRIFQR` in `SURF4`, `RPRAACMPR` in `VIM`), a `+8.06 ppm` outlier (`IEERKERLRKK`), spontaneous Asn deamidation of canonical `RPS8` (`DELVRTKT` vs `NELVRTKT`), an exact `0.0000 Da` N-terminal `D/Y` swap isomer of canonical `RPL23A` (`YDDALDVANKIG` vs `DYDALDVANKIG` in a permissive 12 to 14-mer check), and an abundant `HLA-A3`-supertype peptide (`m/z 369.5973 z=3`) present in both untreated and stimulated A549 runs (`5/6` replicates).'],
+   ['p','Exhaustive 2,520-permutation de novo scoring over composition `K4 (I/L)3 H1 V1` (with a `+1.13 Da` shifted-mass negative control yielding `0/0` ions and `0.0%` TIC) showed that both Sage (`KIHVLKLKK`, `RNL_FS_MACF1`, missing `y4/y5/y6`) and the original authors MaxQuant search (`VLKHLKLKK`, `SECISBP2`, rank `#540` to `#749`) mis-assigned this ligand. Its rank `#1` de novo sequence across four A549 and ECN90 spectra is **`KLKHVLLKK`** (`8/8 b`, `8/8 y`, `24.7%` to `33.5%` TIC), which has zero exact matches in UniProtKB (`154M` sequences) and 6-frame GENCODE v44 (`252,835` transcripts) and warrants heavy-standard LC-MS/MS verification.'],
+   ['table',['Cohort','Canonical 1% FDR (RNL parent genes)','In-spectrum positive control','Validated RNL hits','95% Poisson UB'],[
+    ['PXD041578 (Calu-3 +/- H3N2)','2,424 (1,082)','OAS1/OASL, ISGs, H3N2 HA VYRDEALNNRF','0','< 0.277%'],
+    ['PXD036559 (A375 Reo+Palb TMT)','759 (333)','OAS3, ISGs, 43 Reovirus T3D PSMs','0','< 0.900%'],
+    ['PXD045265 (ECN90 +/- IFN-alpha)','7,326 (3,062)','OAS1/2/3/OASL + 24 ISGs (5.16x)','0','< 0.098%'],
+    ['PXD009935 (A549 +/- TNF+IFN-gamma)','5,527 (2,403)','OAS1/2/3/OASL + 25 ISGs (11.2x)','0','< 0.125%'],
+    ['Pooled (4 cohorts)','16,036 (6,880)','All 4 cohorts OAS-active','0','< 0.044%']
+   ]],
+   ['callout','Limits of this negative result','No public human HLA-I immunopeptidomics dataset currently pairs direct 2-5A stimulation with an RNASEL knockout. The four cohorts test physiological viral, dsRNA, and interferon triggers and establish a DDA upper bound on unmodified 8 to 11-mer peptides; a definitive wet-lab test requires matched A549 WT vs RNASEL KO +/- 2-5A (4 h) HLA-I MS with targeted PRM on the 37 core overlap junctions. Submitted to Preprints.org as Preprints-252599 (pending screening); Zenodo DOI is the research archive, not a peer-reviewed journal publication. AI tools assisted scripting and text editing; all code, summary tables, spectra, and SHA-256 checksums are public.'],
+   ['links',[
+    ['Versioned research archive and manuscript (Zenodo DOI)','https://doi.org/10.5281/zenodo.25582314'],
+    ['Code, scripts, and summary tables on GitHub (v1.0.0)','https://github.com/birnayt/rnasel-hlai-audit'],
+    ['Release v1.0.0 with MANUSCRIPT.pdf and SHA256SUMS','https://github.com/birnayt/rnasel-hlai-audit/releases/tag/v1.0.0']
+   ]]
+  ]
+ },
+ pt:{
+  title:'Quando o sinal de RNA replica 170x, mas a espectrometria de massa HLA-I encontra zero: seis armadilhas proteogenômicas',
+  summary:'Uma auditoria independente em duas etapas das junções quiméricas de RNase L replica o sinal de RNA em Illumina e Nanopore Direct RNA, encontra zero peptídeos HLA-I validados em quatro coortes humanas (limite superior < 0,044%) e desmascara seis armadilhas de MS2.',
+  body:[
+   ['p','Quando RNA dupla fita viral ativa a 2-5A sintetase, a RNase L cliva mRNAs em dinucleotídeos `UN^N` (`UU`/`UA`), e fragmentos internos da região codificante podem ser religados em junções quiméricas de deleção. A Claude Conjecture #26 pergunta se esses mRNAs quiméricos dependentes de RNase L são traduzidos e apresentados em moléculas humanas HLA classe I (HLA-I).'],
+   ['p','Para testar a hipótese de forma independente sem usar listas prontas, executei uma auditoria em duas etapas: primeiro rederivando deleções internas em CDS a partir de leituras públicas brutas de A549 em Illumina (`PRJNA510831`) e Nanopore Direct RNA sem transcrição reversa (`PRJNA1269731`), e depois varrendo `4.653` janelas únicas de junções dependentes de RNase L em quatro coortes humanas pareadas de imunopeptidômica HLA-I (`PXD041578`, `PXD036559`, `PXD045265` e `PXD009935`) com competição canônica completa no Swiss-Prot, exclusão de isoformas e altORFs normalizada para `I/L` e controle de FDR específico por classe.'],
+   ['h','Etapa 1: o mecanismo de RNA replica entre laboratórios e tecnologias'],
+   ['p','Após filtrar `+/-5 nt` ao redor de fronteiras de éxons de todas as isoformas MANE/GENCODE v44 (`mh <= 1`), deleções canônicas `BOTH_UU_UA` em Burke et al. 2019 (`PRJNA510831`) apresentaram enriquecimento de **170,00x** em WT + poly(I:C) contra *RNASEL* KO + poly(I:C) e **29,82x** contra WT não tratado, enquanto controles não RNase L permaneceram planos (`1,15x`). Em Karasik et al. 2026 (`PRJNA1269731`, Nanopore Direct RNA sem RT), deleções únicas `BOTH_UU_UA` mostraram enriquecimento de **5,92x** em WT + 2-5A contra mock (`0,92x` no controle).'],
+   ['p','A sobreposição por coordenadas exatas entre os dois laboratórios encontrou **38** junções compartilhadas em WT + 2-5A (**37** exclusivas de 2-5A, incluindo `FTL`, `RPL27A`, `RPLP1`, `RPL10`, `RPLP0`, `SNF8` e `UQCRFS1`) contra **1** em mock. Entre as `34/37` junções traduzíveis do núcleo compartilhado, o IEDB NetMHCpan-EL previu de `20,6%` a `38,2%` de ligantes fortes (`<= 0,5%`) nos alelos HLA-I das quatro linhagens celulares testadas.'],
+   ['h','Etapa 2: zero peptídeos quiméricos HLA-I validados em quatro coortes humanas'],
+   ['p','A busca das `4.653` janelas de RNase L junto com o proteoma canônico Swiss-Prot completo (`20.414` entradas), junções controle, proteomas virais e cRAP usando Sage `0.14.6` recuperou **16.036 peptídeos HLA-I canônicos a 1% FDR** (**6.880** dos próprios genes parentais de RNase L) e confirmou controles positivos de `OAS1/2/3/OASL`, ISGs e epítopos virais diretamente nos espectros de todas as coortes. Ainda assim, **0** peptídeos quiméricos de RNase L passaram FDR específico de classe `<= 1%` ou `<= 5%` em qualquer coorte, estabelecendo limite superior combinado de 95% de Poisson de **< 0,044%** para a razão quimérico/canônico (`0,098%` a `0,900%` por coorte).'],
+   ['svg','Limites superiores de 95% de Poisson para a razão de peptídeos HLA-I quiméricos sobre canônicos nas quatro coortes humanas (0 hits validados).',rnaselChart('pt')],
+   ['h','Seis armadilhas de alto escore que gerariam falsas descobertas'],
+   ['p','Sem competição canônica, filtragem de altORFs e auditoria espectral de novo, seis candidatos de alto escore pareceriam descobertas reais: o canônico `RPL27` (`DVFRDPALKR`, hyperscore `65,66`), altORFs lineares downstream (`LCHQRIFQR` em `SURF4`, `RPRAACMPR` em `VIM`), um outlier de `+8,06 ppm` (`IEERKERLRKK`), desamidação espontânea de Asn do canônico `RPS8` (`DELVRTKT` vs `NELVRTKT`), um isômero exato de `0,0000 Da` por troca N-terminal `D/Y` do canônico `RPL23A` (`YDDALDVANKIG` vs `DYDALDVANKIG` na busca permissiva de 12 a 14-mers) e um peptídeo superabundante do supertipo `HLA-A3` (`m/z 369,5973 z=3`) presente tanto em A549 basal quanto estimulado (`5/6` réplicas).'],
+   ['p','Uma varredura exaustiva de novo com 2.520 permutações sobre a composição `K4 (I/L)3 H1 V1` (com controle negativo deslocado em `+1,13 Da` dando `0/0` íons e `0,0%` de TIC) mostrou que tanto o Sage (`KIHVLKLKK`, `RNL_FS_MACF1`, sem `y4/y5/y6`) quanto o MaxQuant dos autores originais (`VLKHLKLKK`, `SECISBP2`, posição `#540` a `#749`) erraram esse ligante. A sequência número `#1` em quatro espectros de A549 e ECN90 é **`KLKHVLLKK`** (`8/8 b`, `8/8 y`, `24,7%` a `33,5%` do TIC), ausente do UniProtKB (`154M` sequências) e dos 6 frames do GENCODE v44 (`252.835` transcritos), pedindo confirmação futura com padrão sintético pesado.'],
+   ['table',['Coorte','Canônicos 1% FDR (genes parentais RNL)','Controle positivo no espectro','Hits RNL validados','Limite sup. 95%'],[
+    ['PXD041578 (Calu-3 +/- H3N2)','2.424 (1.082)','OAS1/OASL, ISGs, H3N2 HA VYRDEALNNRF','0','< 0,277%'],
+    ['PXD036559 (A375 Reo+Palb TMT)','759 (333)','OAS3, ISGs, 43 PSMs de Reovirus T3D','0','< 0,900%'],
+    ['PXD045265 (ECN90 +/- IFN-alfa)','7.326 (3.062)','OAS1/2/3/OASL + 24 ISGs (5,16x)','0','< 0,098%'],
+    ['PXD009935 (A549 +/- TNF+IFN-gama)','5.527 (2.403)','OAS1/2/3/OASL + 25 ISGs (11,2x)','0','< 0,125%'],
+    ['Combinado (4 coortes)','16.036 (6.880)','Todas as 4 coortes com OAS ativo','0','< 0,044%']
+   ]],
+   ['callout','Limites deste resultado negativo','Não existe ainda um conjunto público de imunopeptidômica HLA-I humana combinando estímulo direto com 2-5A e knockout de RNASEL. As quatro coortes testam estímulos virais, dsRNA e interferon fisiológicos e estabelecem um teto DDA para peptídeos 8 a 11-mers sem modificações; o teste experimental definitivo exige A549 WT vs RNASEL KO +/- 2-5A (4 h) com PRM direcionado nas 37 junções compartilhadas. Submetido à Preprints.org como Preprints-252599 (em triagem); o DOI do Zenodo identifica o arquivo de pesquisa, não um periódico revisado por pares. Ferramentas de IA auxiliaram scripts e redação; código, tabelas, espectros e checksums SHA-256 são públicos.'],
+   ['links',[
+    ['Arquivo de pesquisa versionado e manuscrito (DOI Zenodo)','https://doi.org/10.5281/zenodo.25582314'],
+    ['Código, scripts e tabelas no GitHub (v1.0.0)','https://github.com/birnayt/rnasel-hlai-audit'],
+    ['Release v1.0.0 com MANUSCRIPT.pdf e SHA256SUMS','https://github.com/birnayt/rnasel-hlai-audit/releases/tag/v1.0.0']
+   ]]
+  ]
+ }
+},
 {
  slug:'fpcert-gpu-ir-verifier', date:'2026-12-23', category:'engineering', tags:['numerics','compilers','gpu','formal-verification','open-source'],
  en:{

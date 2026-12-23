@@ -55,7 +55,7 @@ for(const lang of ['en','pt']){
  assert.match(search,/mc38-reproducibility-audit/);
  for(const route of ['/about/','/projects/']){
   const content=await (await request('/'+lang+route)).text();
-  for(const [doi,repo] of [['25548308','io-sc-loco-benchmark'],['25575724','mc38-scrna-io-audit'],['25575661','erfad-structural-audit']]){
+  for(const [doi,repo] of [['25548308','io-sc-loco-benchmark'],['25575724','mc38-scrna-io-audit'],['25575661','erfad-structural-audit'],['25582310','sc-audit'],['25582314','rnasel-hlai-audit']]){
    assert.match(content,new RegExp('https://doi.org/10\\.5281/zenodo\\.'+doi));
    assert.match(content,new RegExp('https://github.com/birnayt/'+repo));
   }
@@ -118,3 +118,18 @@ for(const lang of ['en','pt']){
 }
 assert.match(await (await request('/sitemap.xml')).text(),/fpcert-gpu-ir-verifier/);
 console.log('fpcert bilingual article, projects, open PRs, feeds, search, sitemap and privacy checks pass');
+for(const lang of ['en','pt']){
+ const p6=await request('/'+lang+'/posts/sc-audit-40-cohorts/');assert.equal(p6.status,200);
+ const h6=await p6.text();
+ assert.match(h6,/2[,.]506[,.]508/);assert.match(h6,/17\/40/);assert.match(h6,/17\/17/);assert.match(h6,/0[.,]8776/);assert.match(h6,/Preprints-252595/);assert.match(h6,/10\.5281\/zenodo\.25582310/);assert.match(h6,/class="figure-svg"/);assert.match(h6,/class="data-table"/);assert.match(h6,/class="code-block"/);assert.match(h6,/class="callout"/);assert.doesNotMatch(h6,/gmail\.com/i);
+ const p7=await request('/'+lang+'/posts/rnasel-hlai-proteogenomics-audit/');assert.equal(p7.status,200);
+ const h7=await p7.text();
+ assert.match(h7,/170[.,]00x/);assert.match(h7,/5[.,]92x/);assert.match(h7,/16[,.]036/);assert.match(h7,/0[.,]044%/);assert.match(h7,/KLKHVLLKK/);assert.match(h7,/YDDALDVANKIG/);assert.match(h7,/Preprints-252599/);assert.match(h7,/10\.5281\/zenodo\.25582314/);assert.match(h7,/class="figure-svg"/);assert.match(h7,/class="data-table"/);assert.match(h7,/class="callout"/);assert.doesNotMatch(h7,/gmail\.com/i);
+ const feed=await (await request('/'+lang+'/feed.xml')).text();
+ assert.match(feed,/sc-audit-40-cohorts/);assert.match(feed,/rnasel-hlai-proteogenomics-audit/);
+ const s6=await (await request('/'+lang+'/search/?q=sc-audit')).text();assert.match(s6,/sc-audit-40-cohorts/);
+ const s7=await (await request('/'+lang+'/search/?q=KLKHVLLKK')).text();assert.match(s7,/rnasel-hlai-proteogenomics-audit/);
+}
+const sm=await (await request('/sitemap.xml')).text();
+assert.match(sm,/sc-audit-40-cohorts/);assert.match(sm,/rnasel-hlai-proteogenomics-audit/);
+console.log('sc-audit and RNase L bilingual articles, feeds, search, sitemap and archive checks pass');
