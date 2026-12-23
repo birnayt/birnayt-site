@@ -19,3 +19,7 @@ Local route checks: `node test.mjs`. No dependencies or secret material.
 5. Verify the live page and feed at https://birnayt.com/en/ and https://birnayt.com/en/feed.xml.
 
 The canonical domain has a Cloudflare-managed TLS certificate. Existing mail DNS records are independent of this deployment. The site has no tracking scripts, databases, or third-party fonts.
+
+## Design inspiration
+
+The editorial layout, navigation and archive structure are inspired by [mizorewww](https://github.com/mizorewww) and the [mizore.blog](https://mizore.blog/en/about/) site. This implementation uses original code, colors and content.
