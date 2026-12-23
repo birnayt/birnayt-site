@@ -1,7 +1,7 @@
 const ORIGIN = 'https://birnayt.com';
 // Public GitHub avatar snapshot, self-hosted to avoid third-party requests.
 const AVATAR_JPEG = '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';
-const LINKS = {github:'https://github.com/birnayt', linkedin:'https://www.linkedin.com/in/lucasfrodriguesb/', orcid:'https://orcid.org/0009-0006-5816-4771', zenodo:'https://doi.org/10.5281/zenodo.25548308', benchmark:'https://github.com/birnayt/io-sc-loco-benchmark', pipa:'https://pipadesk.com/', coffee:'https://buymeacoffee.com/birnayt', contributions:'https://github.com/search?q=author%3Abirnayt+is%3Apr+is%3Apublic+is%3Amerged+-user%3Abirnayt&type=pullrequests'};
+const LINKS = {github:'https://github.com/birnayt', fpcert:'https://github.com/birnayt/fpcert', linkedin:'https://www.linkedin.com/in/lucasfrodriguesb/', orcid:'https://orcid.org/0009-0006-5816-4771', zenodo:'https://doi.org/10.5281/zenodo.25548308', benchmark:'https://github.com/birnayt/io-sc-loco-benchmark', pipa:'https://pipadesk.com/', coffee:'https://buymeacoffee.com/birnayt', contributions:'https://github.com/search?q=author%3Abirnayt+is%3Apr+is%3Apublic+is%3Amerged+-user%3Abirnayt&type=pullrequests'};
 const PGP_FPR = 'B62C 12EB 2220 C24C 92E2 3336 1671 D757 E784 DC62';
 const EVM_ADDR = '0x5c28C63f3A618e7E228A28a6deD50A922Fef731A';
 const PGP_KEY = `-----BEGIN PGP PUBLIC KEY BLOCK-----
@@ -38,6 +38,15 @@ const CURATED_PRS=[
  {repo:'bitshifter/glam-rs',short_repo:'glam-rs',number:926,title:'Clamp acos_approx input to avoid NaN overflow',url:'https://github.com/bitshifter/glam-rs/pull/926'}
 ];
 const OPEN_NUMERICAL_PRS=[
+ {repo:'oneDNN',number:6896,title:'Avoid negative-tail cancellation in x64 gelu_erf (reviewer-approved)',url:'https://github.com/uxlfoundation/oneDNN/pull/6896'},
+ {repo:'TensorRT-LLM',number:24462,title:'Guard zero-scale NVFP4 conversion against NaN -> +6.0 saturation (reviewer-approved)',url:'https://github.com/NVIDIA/TensorRT-LLM/pull/24462'},
+ {repo:'TransformerEngine',number:4180,title:'Fix (+/-inf) - (+/-inf) NaN in context-parallel LseCorrectionFunctor',url:'https://github.com/NVIDIA/TransformerEngine/pull/4180'},
+ {repo:'FlashInfer',number:11234,title:'Avoid negative-tail cancellation in Mamba softplus',url:'https://github.com/flashinfer-ai/flashinfer/pull/11234'},
+ {repo:'vLLM',number:76940,title:'Saturate FP16 overflow and propagate NaN in _silu_mul_quant_sorted_kernel',url:'https://github.com/vllm-project/vllm/pull/76940'},
+ {repo:'SGLang',number:60334,title:'Avoid negative-tail underflow in triton_hash_topk sqrt(softplus)',url:'https://github.com/sgl-project/sglang/pull/60334'},
+ {repo:'SGLang',number:60620,title:'Prevent FP16 overflow NaN poisoning and propagate NaN in silu_and_mul_block_quant',url:'https://github.com/sgl-project/sglang/pull/60620'},
+ {repo:'FBGEMM',number:7088,title:'Fix BF16 overflow NaN poisoning and NaN masking in _fbgemm_silu_mul_quant',url:'https://github.com/pytorch/FBGEMM/pull/7088'},
+ {repo:'DeepGEMM',number:593,title:'Fix negative-tail underflow in mega_gate sqrt_softplus',url:'https://github.com/deepseek-ai/DeepGEMM/pull/593'},
  {repo:'ONNX Runtime',number:34591,title:'Clamp MlasTanhKernel FP32 output to [-1.0, 1.0] (NaN-preserving)',url:'https://github.com/microsoft/onnxruntime/pull/34591'},
  {repo:'Candle',number:4269,title:'Fix negative variance in CPU and CUDA layer normalization',url:'https://github.com/huggingface/candle/pull/4269'},
  {repo:'llama.cpp',number:34819,title:'Use expm1f to avoid cancellation near zero',url:'https://github.com/ggml-org/llama.cpp/pull/34819'},
@@ -106,7 +115,157 @@ const RESEARCH_RECORDS=[
 const researchDoi=r=>'https://doi.org/'+r.doi;
 const researchRepo=r=>'https://github.com/birnayt/'+r.repo;
 
+const SVG_FPCERT_ABLATION = `<svg viewBox="0 0 680 232" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="fpcert 270-unit production GPU IR corpus ablation across three iterations">
+<rect x="0" y="0" width="680" height="232" fill="none"/>
+<text x="16" y="24" font-family="var(--mono)" font-size="11" fill="var(--muted)">PRODUCTION GPU IR CORPUS (270 REAL UNITS: 129 TTIR, 81 CUDA PTX, 60 TRITON PTX)</text>
+<line x1="230" y1="42" x2="230" y2="196" stroke="var(--line)"/>
+<line x1="335" y1="42" x2="335" y2="196" stroke="var(--line-soft)"/>
+<line x1="440" y1="42" x2="440" y2="196" stroke="var(--line-soft)"/>
+<line x1="545" y1="42" x2="545" y2="196" stroke="var(--line-soft)"/>
+<line x1="650" y1="42" x2="650" y2="196" stroke="var(--line-soft)"/>
+<text x="230" y="214" font-family="var(--mono)" font-size="10" fill="var(--muted)" text-anchor="middle">0%</text>
+<text x="335" y="214" font-family="var(--mono)" font-size="10" fill="var(--muted)" text-anchor="middle">25%</text>
+<text x="440" y="214" font-family="var(--mono)" font-size="10" fill="var(--muted)" text-anchor="middle">50%</text>
+<text x="545" y="214" font-family="var(--mono)" font-size="10" fill="var(--muted)" text-anchor="middle">75%</text>
+<text x="650" y="214" font-family="var(--mono)" font-size="10" fill="var(--muted)" text-anchor="middle">100%</text>
+<text x="16" y="68" font-family="var(--mono)" font-size="11" fill="var(--ink)">PTX Stage B resolved</text>
+<rect x="230" y="52" width="420" height="22" rx="2" fill="var(--blue)"/>
+<text x="240" y="67" font-family="var(--mono)" font-size="10.5" fill="var(--bg)">141/141 (100%, 0 timeouts vs 64 baseline)</text>
+<text x="16" y="104" font-family="var(--mono)" font-size="11" fill="var(--ink)">CUDA C++ .ptx precision</text>
+<rect x="230" y="88" width="420" height="22" rx="2" fill="var(--blue)"/>
+<text x="240" y="103" font-family="var(--mono)" font-size="10.5" fill="var(--bg)">6/6 genuine SAT (100.0%)</text>
+<text x="16" y="140" font-family="var(--mono)" font-size="11" fill="var(--ink)">Triton .ttir precision</text>
+<rect x="230" y="124" width="289" height="22" rx="2" fill="var(--shade)"/>
+<text x="526" y="139" font-family="var(--mono)" font-size="10.5" fill="var(--ink)">11/16 (68.8%)</text>
+<text x="16" y="176" font-family="var(--mono)" font-size="11" fill="var(--ink)">Triton .ptx precision</text>
+<rect x="230" y="160" width="4" height="22" rx="1" fill="var(--muted)"/>
+<text x="242" y="175" font-family="var(--mono)" font-size="10.5" fill="var(--muted)">0/6 (0.0%, use .ttir instead)</text>
+</svg>`;
+
 const POSTS = [
+{
+ slug:'fpcert-gpu-ir-verifier', date:'2026-12-23', category:'engineering', tags:['numerics','compilers','gpu','formal-verification','open-source'],
+ en:{
+  title:'Verifying compiled GPU kernels with Z3 and Lean 4: why I built fpcert',
+  summary:'An Apache-2.0 static and symbolic floating-point verifier for compiled PTX, Triton MLIR, and LLVM IR. Real Blackwell NVFP4 and FP8 bugs, a 270-kernel production ablation, and honest limitations.',
+  body:[
+   ['p','Modern inference and training kernels rarely fail in ways that eager PyTorch tests catch. The bugs live inside compiled IR: narrow formats (`FP16`, `BF16`, `FP8 E4M3`, `NVFP4 E2M1`, `E8M0`), flush-to-zero modes, and target instructions like Blackwell `cvt.rn.satfinite.e2m1x2` or Triton `tl.clamp` without `PropagateNan.ALL`.'],
+   ['p','I released [fpcert](https://github.com/birnayt/fpcert) (Apache-2.0) to audit compiled **PTX**, **Triton MLIR (`.ttir`)**, and **LLVM IR** directly. You point it at a compiled kernel or a Python `.whl` archive, and it searches for silent numerical failures (`NaN` injection, division by zero, saturation sign-flips, and catastrophic cancellation), checks candidate patches differentially, and can emit standalone Lean 4 theorems over an extracted guarded arithmetic model.'],
+   ['h','Two hardware bugs eager mode never hits'],
+   ['p','In [NVIDIA/TensorRT-LLM #24462](https://github.com/NVIDIA/TensorRT-LLM/pull/24462) (reviewer-approved, open), an all-zero NVFP4 block sets `sfScale = 0.0` (`0x00000000`). The kernel takes `rcp(0.0) = +inf`, multiplies `0.0 * +inf = NaN`, and feeds `NaN` into Blackwell `cvt.rn.satfinite.e2m1x2.f32`. That instruction silently encodes `NaN` as `+6.0` (`0x77`) instead of `0.0` (`0x00`). Guarding on the post-narrowing `SFValue != 0.0f` fixes the bug with zero extra physical registers on `ptxas -v`.'],
+   ['p','Across [vLLM #76940](https://github.com/vllm-project/vllm/pull/76940), [SGLang #60620](https://github.com/sgl-project/sglang/pull/60620), and [FBGEMM #7088](https://github.com/pytorch/FBGEMM/pull/7088) (all open), fused `silu * up` block-FP8 quantization kernels narrow products before block max reduction. For two strictly positive finite FP16 inputs (`0x5eae = +427.5` and `0x5be0 = +252.0`), the product `+107730.0` overflows FP16 (`65504.0`) to `+inf`, pushes the block scale to `+inf`, turns all 127 sibling lanes in the 128-element group into `NaN`, and `tl.clamp` without `PropagateNan.ALL` swallows real `NaN` inputs into `-448.0` or `+448.0`.'],
+   ['h','How the three-stage pipeline works'],
+   ['p','`fpcert` lifts PTX, Triton `.ttir`, and LLVM IR (or PTX extracted directly from Python wheels via `fpcert scan-wheel`) into a typed SSA IR (`NumIR`) that preserves explicit hardware flags (`FTZ`, `satfinite`, `PropagateNan`, `e2m1x2`, `e4m3`, `e8m0`). From there, verification runs in three stages:'],
+   ['ul',[
+    '**Stage A (Abstract interpretation, `< 5 ms/kernel`):** tracks extended intervals, a 9-bit IEEE special-value domain (`+/-0`, `+/-inf`, `NaN`, finite), FTZ behavior, and control-flow guards to prune clean kernels quickly.',
+    '**Stage B (Cone slicing + Z3 `QF_FP`/`QF_BV` + MPFR-200):** slices each suspicious instruction backward to its transitive cone of influence, solves bit-exact IEEE-754 and microscaling constraints to synthesize minimal hex counterexamples (`SAT`), or proves a candidate patch fixes the slice (`UNSAT`). `verify-ir` also parses PTX `.reg` declarations and user-supplied `ptxas -v` logs to catch register or spill regressions.',
+    '**Stage C (Lean 4 structural certification):** for supported arithmetic cones, `certify-ir` emits a standalone zero-Mathlib Lean 4 theorem independently typechecked by `nanoda_bin` (2,230 declarations in the NVFP4 example, axioms limited to `propext` and `Quot.sound`).'
+   ]],
+   ['h','Production corpus ablation (270 real GPU IR units)'],
+   ['p','Instead of testing only on synthetic compiler fixtures, I measured three development iterations apples-to-apples on a fixed corpus of **270 compiled GPU IR units** extracted from production kernels: **129 Triton `.ttir`**, **81 CUDA C++ `.ptx`**, and **60 Triton-lowered `.sm90.ptx`** units (zero synthetic lit fixtures).'],
+   ['svg','Iteration 3 (fpcert 0.1.0) precision and PTX Stage B resolution across 270 real production GPU IR units.',SVG_FPCERT_ABLATION],
+   ['table',
+    ['Metric','Iteration 1 (baseline)','Iteration 2 (cone slicing)','Iteration 3 (fpcert 0.1.0)'],
+    [
+     ['PTX Stage B resolved','0 / 147 (0.0%)','141 / 141 (100%)','141 / 141 (100%)'],
+     ['PTX SIGKILL timeouts','64','0','0'],
+     ['OverflowError / Z3Exception','3 / 1','0 / 1','0 / 0'],
+     ['CUDA C++ .ptx genuine / SAT','0 / 0','6 / 16 (37.5%)','6 / 6 (100.0%)'],
+     ['Triton .ttir genuine / SAT','0 / 21 (0.0%)','4 / 13 (30.8%)','11 / 16 (68.8%)'],
+     ['Triton .ptx genuine / SAT','0 / 0','0 / 10 (100% FP)','0 / 6 (100% FP)'],
+     ['Overall genuine / total SAT','0 / 21 (0.0%)','10 / 39 (25.6%)','17 / 28 (60.7%)'],
+     ['Overall false-positive rate','100.0%','74.4%','39.3%'],
+     ['Known-target rediscovery','0 / 5','3 / 5','5 / 5']
+    ]
+   ],
+   ['p','Per-target backward cone slicing eliminated all 64 `SIGKILL` timeouts in PTX. Adding a finite float-bit input contract for untyped `ld.global.b16`/`b32`/`b64` loads feeding only float bitcasts removed 8 raw-bit `NaN` false positives on Triton `.ptx` and pushed CUDA C++ `.ptx` precision to `6 / 6` (`100%`). Of the 11 remaining false positives across 270 units, 10 stem from host-side or cross-kernel preconditions invisible in single-kernel IR, and 1 is a multi-dimensional masked store abstraction gap.'],
+   ['callout','Honest scope and limitations','Triton-lowered `.ptx` still has `0 / 6` true positives (`100%` FP) because PTX lowering strips high-level mask and tensor-layout semantics that stay visible in `.ttir`; always audit Triton kernels at `.ttir` when available. Transcendentals (`exp`, `log`, `tanh`, `erf`) and `.approx` PTX ops use piecewise/rational SMT encodings and MPFR-200 replay, so some patched transcendental cones return `UNKNOWN` instead of `UNSAT`. Stage C proves theorems over an extracted guarded structural model rather than a mechanized full-ISA semantics, so the IR frontends, cone slicer, Z3 solver, and guard extractor remain in the TCB. `verify-ir` parses user-supplied `ptxas -v` logs and does not invoke `ptxas` itself.'],
+   ['h','Reproduce on CPU in 30 seconds'],
+   ['p','The repository ships five self-contained public examples (`TensorRT-LLM`, `vLLM`, `SGLang`, `TransformerEngine`, and `oneDNN`) that run locally on CPU with Python >= 3.11 and no GPU required:'],
+   ['code','bash',`git clone https://github.com/birnayt/fpcert.git fpcert
+cd fpcert
+pip install -e ".[smt]"
+fpcert verify-ir \\
+  --orig examples/trtllm_fp4_converter/orig.ptx \\
+  --patched examples/trtllm_fp4_converter/patched.ptx \\
+  --property NO_SILENT_SATURATION_CORRUPTION \\
+  --bound ld_2=1.0,100.0`],
+   ['p','Every upstream patch submitted from this work was validated bit-for-bit on real NVIDIA RTX 5090 (`sm_120`) hardware (and Intel Xeon AVX-512 for `oneDNN #6896`), checking both clean-input parity and `ptxas -v` register counts so numerical fixes never regress occupancy or introduce spills.'],
+   ['links',[
+    ['fpcert on GitHub (Apache-2.0)','https://github.com/birnayt/fpcert'],
+    ['NVIDIA/TensorRT-LLM #24462 (reviewer-approved, open)','https://github.com/NVIDIA/TensorRT-LLM/pull/24462'],
+    ['uxlfoundation/oneDNN #6896 (reviewer-approved, open)','https://github.com/uxlfoundation/oneDNN/pull/6896'],
+    ['NVIDIA/TransformerEngine #4180 (open)','https://github.com/NVIDIA/TransformerEngine/pull/4180'],
+    ['flashinfer-ai/flashinfer #11234 (open)','https://github.com/flashinfer-ai/flashinfer/pull/11234'],
+    ['vllm-project/vllm #76940 (open)','https://github.com/vllm-project/vllm/pull/76940'],
+    ['sgl-project/sglang #60334 (open)','https://github.com/sgl-project/sglang/pull/60334'],
+    ['sgl-project/sglang #60620 (open)','https://github.com/sgl-project/sglang/pull/60620'],
+    ['pytorch/FBGEMM #7088 (open)','https://github.com/pytorch/FBGEMM/pull/7088'],
+    ['deepseek-ai/DeepGEMM #593 (open)','https://github.com/deepseek-ai/DeepGEMM/pull/593']
+   ]]
+  ]
+ },
+ pt:{
+  title:'Verificando kernels de GPU compilados com Z3 e Lean 4: por que criei o fpcert',
+  summary:'Um verificador estático e simbólico de ponto flutuante (Apache-2.0) para PTX, Triton MLIR e LLVM IR compilados. Bugs reais em Blackwell NVFP4 e FP8, ablação em 270 kernels de produção e limites honestos.',
+  body:[
+   ['p','Kernels modernos de inferência e treino raramente falham de um jeito que testes comuns em PyTorch peguem. Os bugs moram no IR compilado: formatos estreitos (`FP16`, `BF16`, `FP8 E4M3`, `NVFP4 E2M1`, `E8M0`), modos flush-to-zero e instruções específicas do silício como `cvt.rn.satfinite.e2m1x2` em Blackwell ou `tl.clamp` no Triton sem `PropagateNan.ALL`.'],
+   ['p','Publiquei o [fpcert](https://github.com/birnayt/fpcert) (Apache-2.0) para auditar diretamente **PTX**, **Triton MLIR (`.ttir`)** e **LLVM IR** compilados. Você aponta para um kernel compilado ou um arquivo `.whl` de Python, e ele procura falhas numéricas silenciosas (injeção de `NaN`, divisão por zero, inversão de sinal por saturação e cancelamento catastrófico), verifica patches diferencialmente e pode emitir teoremas independentes em Lean 4 sobre um modelo aritmético extraído.'],
+   ['h','Dois bugs de hardware que o modo eager nunca dispara'],
+   ['p','No [NVIDIA/TensorRT-LLM #24462](https://github.com/NVIDIA/TensorRT-LLM/pull/24462) (aprovado por revisor, aberto), um bloco NVFP4 todo zerado gera `sfScale = 0.0` (`0x00000000`). O kernel calcula `rcp(0.0) = +inf`, multiplica `0.0 * +inf = NaN` e passa `NaN` para `cvt.rn.satfinite.e2m1x2.f32` em Blackwell. Essa instrução codifica `NaN` silenciosamente como `+6.0` (`0x77`) em vez de `0.0` (`0x00`). Guardar `SFValue != 0.0f` depois da conversão elimina o bug com zero registradores físicos extras no `ptxas -v`.'],
+   ['p','Nos kernels de quantização FP8 fundidos `silu * up` do [vLLM #76940](https://github.com/vllm-project/vllm/pull/76940), [SGLang #60620](https://github.com/sgl-project/sglang/pull/60620) e [FBGEMM #7088](https://github.com/pytorch/FBGEMM/pull/7088) (todos abertos), duas entradas FP16 estritamente positivas e finitas (`0x5eae = +427.5` e `0x5be0 = +252.0`) produzem `+107730.0`, estouram o limite de FP16 (`65504.0`) para `+inf`, levam a escala do bloco para `+inf` e envenenam as outras 127 posições do grupo de 128 elementos com `NaN`. Além disso, `tl.clamp` sem `PropagateNan.ALL` mascara `NaN` reais para `-448.0` ou `+448.0`.'],
+   ['h','Como funciona o pipeline em três estágios'],
+   ['p','O `fpcert` converte PTX, Triton `.ttir` e LLVM IR (ou PTX extraído direto de `.whl` via `fpcert scan-wheel`) para uma IR SSA tipada (`NumIR`) que preserva flags reais de hardware (`FTZ`, `satfinite`, `PropagateNan`, `e2m1x2`, `e4m3`, `e8m0`). A verificação roda em três estágios:'],
+   ['ul',[
+    '**Estágio A (Interpretação abstrata, `< 5 ms/kernel`):** propaga intervalos estendidos, domínio de 9 bits de valores especiais IEEE (`+/-0`, `+/-inf`, `NaN`, finito), FTZ e guardas de fluxo para descartar kernels limpos rapidamente.',
+    '**Estágio B (Fatiamento de cone + Z3 `QF_FP`/`QF_BV` + MPFR-200):** recorta o cone reverso de cada instrução suspeita, resolve restrições exatas de IEEE-754 e microscaling para sintetizar testemunhas mínimas em hexadecimal (`SAT`) ou provar que o patch corrige o recorte (`UNSAT`). O `verify-ir` também lê declarações `.reg` e logs `ptxas -v` fornecidos pelo usuário para barrar regressões de registradores ou spills.',
+    '**Estágio C (Certificação estrutural em Lean 4):** para cones aritméticos suportados, o `certify-ir` emite um teorema Lean 4 sem Mathlib verificado independentemente pelo `nanoda_bin` (2.230 declarações no exemplo NVFP4, axiomas limitados a `propext` e `Quot.sound`).'
+   ]],
+   ['h','Ablação em 270 unidades reais de IR de produção'],
+   ['p','Em vez de medir apenas em fixtures sintéticos, comparei três iterações sobre o mesmo corpus fixo de **270 unidades reais de IR de GPU** extraídas de kernels de produção: **129 Triton `.ttir`**, **81 CUDA C++ `.ptx`** e **60 `.sm90.ptx` rebaixados do Triton** (zero fixtures sintéticos).'],
+   ['svg','Precisão da iteração 3 (fpcert 0.1.0) e resolução de PTX no Estágio B sobre 270 unidades reais de IR de GPU.',SVG_FPCERT_ABLATION],
+   ['table',
+    ['Métrica','Iteração 1 (base)','Iteração 2 (cone slicing)','Iteração 3 (fpcert 0.1.0)'],
+    [
+     ['PTX resolvidos no Estágio B','0 / 147 (0,0%)','141 / 141 (100%)','141 / 141 (100%)'],
+     ['Timeouts SIGKILL em PTX','64','0','0'],
+     ['OverflowError / Z3Exception','3 / 1','0 / 1','0 / 0'],
+     ['CUDA C++ .ptx genuínos / SAT','0 / 0','6 / 16 (37,5%)','6 / 6 (100,0%)'],
+     ['Triton .ttir genuínos / SAT','0 / 21 (0,0%)','4 / 13 (30,8%)','11 / 16 (68,8%)'],
+     ['Triton .ptx genuínos / SAT','0 / 0','0 / 10 (100% FP)','0 / 6 (100% FP)'],
+     ['Total genuínos / SAT','0 / 21 (0,0%)','10 / 39 (25,6%)','17 / 28 (60,7%)'],
+     ['Taxa geral de falsos positivos','100,0%','74,4%','39,3%'],
+     ['Redescoberta das 5 classes alvo','0 / 5','3 / 5','5 / 5']
+    ]
+   ],
+   ['p','O fatiamento reverso de cone eliminou todos os 64 timeouts `SIGKILL` em PTX. Adicionar um contrato de entrada finita para loads `ld.global.b16`/`b32`/`b64` não tipados que alimentam apenas bitcasts de ponto flutuante zerou os 8 falsos positivos de `NaN` bruto em Triton `.ptx` e elevou a precisão em CUDA C++ `.ptx` para `6 / 6` (`100%`). Dos 11 falsos positivos restantes nas 270 unidades, 10 vêm de invariantes do host ou de kernels anteriores invisíveis no IR isolado, e 1 vem de uma lacuna de abstração em store mascarado multidimensional.'],
+   ['callout','Escopo e limites honestos','O `.ptx` rebaixado do Triton ainda tem `0 / 6` positivos genuínos (`100%` FP) porque o rebaixamento para PTX apaga semântica de máscara e layout visível no `.ttir`; audite kernels Triton sempre no nível `.ttir`. Funções transcendentais (`exp`, `log`, `tanh`, `erf`) e instruções `.approx` usam aproximações por partes/racionais em Z3 e conferência em MPFR-200, então alguns patches transcendentais retornam `UNKNOWN` em vez de `UNSAT`. O Estágio C prova teoremas sobre um modelo estrutural extraído, não uma semântica mecanizada completa da ISA, mantendo frontends, fatiador, Z3 e extrator na TCB. O `verify-ir` lê logs `ptxas -v` fornecidos pelo usuário e não executa o `ptxas` sozinho.'],
+   ['h','Como reproduzir em CPU em 30 segundos'],
+   ['p','O repositório traz cinco exemplos públicos independentes (`TensorRT-LLM`, `vLLM`, `SGLang`, `TransformerEngine` e `oneDNN`) que rodam localmente em CPU com Python >= 3.11 sem precisar de GPU:'],
+   ['code','bash',`git clone https://github.com/birnayt/fpcert.git fpcert
+cd fpcert
+pip install -e ".[smt]"
+fpcert verify-ir \\
+  --orig examples/trtllm_fp4_converter/orig.ptx \\
+  --patched examples/trtllm_fp4_converter/patched.ptx \\
+  --property NO_SILENT_SATURATION_CORRUPTION \\
+  --bound ld_2=1.0,100.0`],
+   ['p','Cada patch enviado em upstream a partir deste trabalho foi validado bit a bit em silício real NVIDIA RTX 5090 (`sm_120`) (e Intel Xeon AVX-512 no `oneDNN #6896`), conferindo paridade em entradas limpas e contagem de registradores no `ptxas -v` para garantir zero regressão de ocupação ou spills.'],
+   ['links',[
+    ['fpcert no GitHub (Apache-2.0)','https://github.com/birnayt/fpcert'],
+    ['NVIDIA/TensorRT-LLM #24462 (aprovado por revisor, aberto)','https://github.com/NVIDIA/TensorRT-LLM/pull/24462'],
+    ['uxlfoundation/oneDNN #6896 (aprovado por revisor, aberto)','https://github.com/uxlfoundation/oneDNN/pull/6896'],
+    ['NVIDIA/TransformerEngine #4180 (aberto)','https://github.com/NVIDIA/TransformerEngine/pull/4180'],
+    ['flashinfer-ai/flashinfer #11234 (aberto)','https://github.com/flashinfer-ai/flashinfer/pull/11234'],
+    ['vllm-project/vllm #76940 (aberto)','https://github.com/vllm-project/vllm/pull/76940'],
+    ['sgl-project/sglang #60334 (aberto)','https://github.com/sgl-project/sglang/pull/60334'],
+    ['sgl-project/sglang #60620 (aberto)','https://github.com/sgl-project/sglang/pull/60620'],
+    ['pytorch/FBGEMM #7088 (aberto)','https://github.com/pytorch/FBGEMM/pull/7088'],
+    ['deepseek-ai/DeepGEMM #593 (aberto)','https://github.com/deepseek-ai/DeepGEMM/pull/593']
+   ]]
+  ]
+ }
+},
 {
  slug:'mc38-reproducibility-audit', date:'2026-12-23', category:'research', tags:['bioinformatics','reproducibility','statistics','single-cell','immuno-oncology'],
  en:{
@@ -538,9 +697,10 @@ async function loadContribs(){
 }
 function truncate(s,n){const clean=String(s||'').replace(/\s+/g,' ').trim();return clean.length<=n?clean:clean.slice(0,n-1).trimEnd()+'…'}
 function projects(l,contribs=FALLBACK_CONTRIBS){const t=CFG[l],items=[
+ ['fpcert','software',LINKS.fpcert,l==='en'?'Apache-2.0 static and symbolic floating-point verifier for compiled PTX, Triton MLIR, and LLVM IR with Lean 4 structural certification.':'Verificador estático e simbólico de ponto flutuante (Apache-2.0) para PTX, Triton MLIR e LLVM IR compilados com certificação estrutural em Lean 4.',null,langPath(l,'posts/fpcert-gpu-ir-verifier/')],
  ['Pipa Desk','software',LINKS.pipa,l==='en'?'Native remote access to a Mac from iPhone and iPad.':'Acesso remoto nativo a um Mac pelo iPhone e iPad.'],
  ...RESEARCH_RECORDS.map(r=>[r.name,'research',researchDoi(r),r[l],researchRepo(r)])
- ];const prRows=CURATED_PRS.map(pr=>[pr.short_repo||pr.repo.split('/')[1]||pr.repo,external(pr.url,'#'+pr.number+' · '+truncate(pr.title,72))]);prRows.push(['GitHub',external(LINKS.contributions,l==='en'?'See all merged contributions':'Ver todas as contribuições incorporadas')]);return layout(l,'projects/',t.projects,t.projectsIntro,hero(l,t.projects,t.projectsIntro,'Selected work')+items.map(([name,type,url,desc,repo])=>'<section class="post-row"><div class="sidebar"><span class="project-type">'+esc(type==='research'?t.research:type)+'</span></div><div><h2 class="project-title">'+external(url,name)+'</h2><p class="summary">'+esc(desc)+'</p>'+(repo?'<p class="project-links">'+external(url,l==='en'?'Research archive (DOI)':'Arquivo de pesquisa (DOI)')+' · '+external(repo,l==='en'?'Code on GitHub':'Código no GitHub')+'</p>':'')+'</div></section>').join('')+section(t.openSource,'<p class="support-note">'+(l==='en'?'Selected merged fixes in numerical reliability and scientific computing.':'Correções incorporadas selecionadas de confiabilidade numérica e computação científica.')+'</p><div class="counts"><strong>'+esc(contribs.merged_pr_count)+'</strong><small>'+(l==='en'?'merged public pull requests':'pull requests públicos incorporados')+'<br>'+esc(contribs.updated_at)+' · '+esc(contribs.repo_count)+' '+(l==='en'?'external repositories':'repositórios externos')+'</small></div>'+dl(prRows))+section(l==='en'?'Open for review':'Em revisão','<p class="support-note">'+(l==='en'?'These numerical fixes were open pull requests as of 2026-12-23. They are proposals, not merged changes.':'Essas correções numéricas estavam abertas como pull requests em 2026-12-23. São propostas, não mudanças incorporadas.')+'</p>'+dl(OPEN_NUMERICAL_PRS.map(pr=>[pr.repo,external(pr.url,'#'+pr.number+' · '+pr.title)]))))}
+ ];const prRows=CURATED_PRS.map(pr=>[pr.short_repo||pr.repo.split('/')[1]||pr.repo,external(pr.url,'#'+pr.number+' · '+truncate(pr.title,72))]);prRows.push(['GitHub',external(LINKS.contributions,l==='en'?'See all merged contributions':'Ver todas as contribuições incorporadas')]);return layout(l,'projects/',t.projects,t.projectsIntro,hero(l,t.projects,t.projectsIntro,'Selected work')+items.map(([name,type,url,desc,repo,note])=>'<section class="post-row"><div class="sidebar"><span class="project-type">'+esc(type==='research'?t.research:type)+'</span></div><div><h2 class="project-title">'+external(url,name)+'</h2><p class="summary">'+esc(desc)+'</p>'+(repo?'<p class="project-links">'+external(url,l==='en'?'Research archive (DOI)':'Arquivo de pesquisa (DOI)')+' · '+external(repo,l==='en'?'Code on GitHub':'Código no GitHub')+'</p>':(note?'<p class="project-links">'+external(url,l==='en'?'Code on GitHub':'Código no GitHub')+' · <a href="'+note+'">'+(l==='en'?'Engineering write-up':'Nota técnica')+'</a></p>':''))+'</div></section>').join('')+section(t.openSource,'<p class="support-note">'+(l==='en'?'Selected merged fixes in numerical reliability and scientific computing.':'Correções incorporadas selecionadas de confiabilidade numérica e computação científica.')+'</p><div class="counts"><strong>'+esc(contribs.merged_pr_count)+'</strong><small>'+(l==='en'?'merged public pull requests':'pull requests públicos incorporados')+'<br>'+esc(contribs.updated_at)+' · '+esc(contribs.repo_count)+' '+(l==='en'?'external repositories':'repositórios externos')+'</small></div>'+dl(prRows))+section(l==='en'?'Open for review':'Em revisão','<p class="support-note">'+(l==='en'?'These numerical fixes were open pull requests as of 2026-12-23. They are proposals, not merged changes.':'Essas correções numéricas estavam abertas como pull requests em 2026-12-23. São propostas, não mudanças incorporadas.')+'</p>'+dl(OPEN_NUMERICAL_PRS.map(pr=>[pr.repo,external(pr.url,'#'+pr.number+' · '+pr.title)]))))}
 function tagIndex(l){const t=CFG[l];return layout(l,'tags/',t.tags,t.description,hero(l,t.tags,l==='en'?'Browse the archive by subject.':'Navegue pelo arquivo por assunto.','Index')+'<div class="terms">'+tags.map(tag=>'<a class="term" href="'+tagPath(l,tag)+'">#'+esc(tag)+'<span>'+POSTS.filter(p=>p.tags.includes(tag)).length+'</span></a>').join('')+'</div>')}
 function listPage(l,path,title,ps){const t=CFG[l];return layout(l,path,title,t.description,hero(l,title,ps.length+' '+(ps.length===1?(l==='en'?'post':'artigo'):t.posts.toLowerCase()),t.archive)+ps.map(p=>row(l,p)).join('')+'<div class="status-line"><a class="plain-link" href="'+langPath(l)+'">← '+t.back+'</a></div>')}
 function search(l,q){const t=CFG[l],normalize=v=>String(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),terms=normalize(q).trim().split(/\s+/).filter(Boolean);const matches=terms.length?POSTS.filter(p=>{const blob=normalize([p[l].title,p[l].summary,...p.tags,...p[l].body.map(blockText)].join(' '));return terms.every(q=>blob.includes(q))}):[];const form='<form class="search-form" action="'+langPath(l,'search/')+'" method="get"><label for="q">'+t.searchLabel+'</label><div class="input-group"><input name="q" type="search" id="q" value="'+esc(q)+'" placeholder="'+t.searchPlaceholder+'" maxlength="120"><button type="submit">'+t.searchButton+'</button></div></form>';return layout(l,'search/',t.search,t.description,'<header class="hero"><span class="eyebrow">'+t.archive+'</span><h1>'+t.search+'</h1>'+form+'</header><div class="status-line" role="status">'+(terms.length?(matches.length?matches.length+' '+(matches.length===1?(l==='en'?'post':'artigo'):t.posts.toLowerCase()):t.noResults):t.searchPrompt)+'</div>'+matches.map(p=>row(l,p)).join(''))}

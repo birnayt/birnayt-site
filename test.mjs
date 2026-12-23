@@ -79,3 +79,26 @@ try{
  assert.equal((await request('/media/mc38/fig4.png')).status,502);
 }finally{globalThis.fetch=originalFetch}
 console.log('MC38 article, denominators, both languages, feeds, search, archive records and fixed figure routes pass');
+for(const lang of ['en','pt']){
+ const path='/'+lang+'/posts/fpcert-gpu-ir-verifier/';
+ const post=await request(path);assert.equal(post.status,200,path);
+ const html=await post.text();
+ assert.match(html,/github\.com\/birnayt\/fpcert/);
+ assert.match(html,/141 \/ 141/);
+ assert.match(html,/nanoda_bin/);
+ assert.match(html,/--orig examples\/trtllm_fp4_converter\/orig\.ptx/);
+ assert.match(html,/class="figure-svg"/);
+ assert.match(html,/class="data-table"/);
+ assert.match(html,/class="code-block"/);
+ assert.match(html,/class="callout"/);
+ assert.doesNotMatch(html,/schanuel|gmail\.com|situ_activation|gdn_prefill_conv|ZDAY-/i);
+ const feed=await (await request('/'+lang+'/feed.xml')).text();
+ assert.match(feed,/fpcert-gpu-ir-verifier/);
+ const found=await (await request('/'+lang+'/search/?q=fpcert')).text();
+ assert.match(found,/fpcert-gpu-ir-verifier/);
+ const proj=await (await request('/'+lang+'/projects/')).text();
+ assert.match(proj,/github\.com\/birnayt\/fpcert/);
+ for(const n of [6896,24462,4180,11234,76940,60334,60620,7088,593])assert.match(proj,new RegExp('pull/'+n));
+}
+assert.match(await (await request('/sitemap.xml')).text(),/fpcert-gpu-ir-verifier/);
+console.log('fpcert bilingual article, projects, open PRs, feeds, search, sitemap and privacy checks pass');
