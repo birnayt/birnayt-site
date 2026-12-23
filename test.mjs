@@ -6,6 +6,8 @@ for (const path of routes) {
  const result=await request(path);assert.equal(result.status,200,path);assert.ok((await result.text()).length>20,path);
 }
 const home=await request('/');assert.equal(home.status,302);assert.equal(home.headers.get('Location'),'https://birnayt.com/en/');
+const projEn=await (await request('/en/projects/')).text();assert.match(projEn,/<strong>112<\/strong>/);assert.match(projEn,/27 external repositories/);assert.match(projEn,/figcraft/);assert.match(projEn,/glam-rs/);
+const projPt=await (await request('/pt/projects/')).text();assert.match(projPt,/<strong>112<\/strong>/);assert.match(projPt,/27 repositórios externos/);
 const query=await (await request('/en/search/?q=CXCL13')).text();assert.match(query,/What does a single-gene baseline/);assert.doesNotMatch(query,/Small numerical edge cases/);
 const queryPt=await (await request('/pt/search/?q=estatistica')).text();assert.match(queryPt,/baseline de gene único/);
 assert.match(await (await request('/en/search/?q=QWEFDSFDSF')).text(),/Nothing found/);
